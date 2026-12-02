@@ -164,7 +164,7 @@
     <string name="stale_data">Zaktualizowano %1$s</string>
     <string name="alarm_label">ALARM LĄDOWANIA</string>
     <string name="alarm_off">Wył.</string>
-    <string name="alarm_hint">Dźwięk i wibracja, gdy przewidywane lądowanie lecącej sondy jest w tej odległości od ciebie lub bliżej. Działa przy otwartej aplikacji.</string>
+    <string name="alarm_hint">Dźwięk i wibracja, gdy przewidywane lądowanie lecącej sondy jest w tej odległości od ciebie lub bliżej.</string>
     <string name="alarm_title">Alarm lądowania</string>
     <string name="alarm_line">%1$s: przewidywane lądowanie %2$s od ciebie%3$s</string>
     <string name="alarm_eta">(~%1$d min)</string>
@@ -186,4 +186,19 @@
     <string name="last_place">Miejsce ostatniej pozycji</string>
     <string name="landed_label">Wylądowała</string>
     <string name="map_type_label">TYP MAPY</string>
+    <string name="alarm_bg_label">Także przy zamkniętej aplikacji (stałe powiadomienie)</string>
+    <string name="alarm_ch_running">Alarm lądowania działa</string>
+    <string name="alarm_running_title">Alarm lądowania włączony</string>
+    <string name="alarm_running_text">Obserwuje lądowania w promieniu %1$d km</string>
+    <string name="alarm_running_stop">Wyłącz</string>
+    <string name="share_sonde">Udostępnij sondę</string>
+    <string name="share_head">Radiosonda %1$s %2$s</string>
+    <string name="share_last">Ostatnia pozycja: %1$s · %2$s · %3$s</string>
+    <string name="share_landing">Przewidywane lądowanie: %1$s%2$s</string>
+    <string name="nav_to_landing">Nawigacja do przewidywanego lądowania</string>
+    <string name="nav_to_last">Nawigacja do ostatniej pozycji</string>
+    <string name="invite_title">Dołącz do testu w Google Play</string>
+    <string name="invite_msg">Sonde Finder jest w zamkniętym teście w Google Play i potrzebuje testerów do publikacji. Zapisz się na stronie, odinstaluj ten APK i zainstaluj aplikację z Google Play (są inaczej podpisane i nie instalują się jedna na drugiej).</string>
+    <string name="invite_join">Zostań testerem</string>
+    <string name="invite_never">Nie pokazuj więcej</string>
 </resources>

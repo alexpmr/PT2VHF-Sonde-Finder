@@ -54,9 +54,6 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         const val POLL_MS = 5_000L        // nearby poll interval (one request at a time, never queued)
         const val DETAIL_MS = 30_000L     // track / prediction refresh
         const val STALE_MS = 30_000L      // no fresh list for this long: say so instead of "live"
-        const val ALARM_MS = 60_000L      // landing alarm check interval
-        const val ALARM_SEARCH_M = 400_000 // flying sondes this far away may still land near the user
-        val ALARM_KM = intArrayOf(0, 2, 5, 10, 20, 50)
         const val DETECT_MAX_M = 5000f    // detector starts clicking at 5 km
         val ACCENT = Color.parseColor("#FF8A3D")
         val BLUE = Color.parseColor("#4DA3FF")
@@ -116,7 +113,8 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     private var autoFitDone = false
     private var all: List<Sonde> = emptyList()
     private var manualSerial: String? = null
-    private var radiusKm = 100
+    private var radiusKm = 10
+    private var pendingSerial: String? = null // from the alarm notification: select it once the list arrives
     private var windowH = 6
     private var recoveries: Map<String, Recovery> = emptyMap()
     private var lastRecAt = 0L
@@ -142,11 +140,12 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
             hideRecovered = it.getBoolean("hideRecovered", false)
             mapHeadingUp = it.getBoolean("mapHeadingUp", false)
             compassOffset = it.getFloat("compassOffset", 0f)
-            gpsWhenMoving = it.getBoolean("gpsWhenMoving", false)
+            // GPS course while moving is the default: in the field it beat the magnetometer
+            gpsWhenMoving = it.getBoolean("gpsWhenMoving", true)
             mapStyle = it.getString("mapStyle", "dark") ?: "dark"
             mapBrightness = it.getInt("mapBrightness", 0)
             sortByAge = it.getBoolean("sortByAge", false)
-            alarmKm = it.getInt("alarmKm", 0).takeIf { k -> k in ALARM_KM } ?: 0
+            alarmKm = it.getInt("alarmKm", 0).takeIf { k -> k in LandingAlarm.KM } ?: 0
             altFeet = it.getBoolean("altFeet", false)
             tempF = it.getBoolean("tempF", false)
         }
@@ -187,10 +186,21 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
         }
         findViewById<View>(R.id.btnCenter).setOnLongClickListener { fitEverything(); true }
-        findViewById<View>(R.id.btnCopy).setOnClickListener { copyCoords() }
+        findViewById<View>(R.id.btnCopy).setOnClickListener { showCopyShare() }
         findViewById<View>(R.id.btnNav).setOnClickListener { navigate() }
         showCompass(false)
         render()
+        pendingSerial = intent?.getStringExtra(LandingAlarmService.EXTRA_SERIAL)
+        LandingAlarmService.sync(this)
+        TesterInvite.maybeShow(this)
+    }
+
+    /** Tap on the alarm notification while the screen is already open. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val serial = intent.getStringExtra(LandingAlarmService.EXTRA_SERIAL) ?: return
+        showCompass(false)
+        if (all.any { it.serial == serial }) select(serial) else pendingSerial = serial
     }
 
     override fun onResume() {
@@ -361,6 +371,8 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
                             fetchDetail(nearest.serial, hist[nearest.serial])
                     }
                     render(); updateMap()
+                    // opened from the alarm notification: show that sonde if it is within the filter
+                    pendingSerial?.let { p -> pendingSerial = null; if (list.any { it.serial == p }) select(p) }
                 }
             } catch (e: Exception) {
                 ui.post { listBusy = false; netError = e.message ?: getString(R.string.network_error); render() }
@@ -397,21 +409,17 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
 
     /** Every minute while enabled: flying sondes up to 400 km away whose predicted landing is near. */
     private fun checkAlarm() {
-        if (alarmKm <= 0 || alarmBusy) return
+        // "also with the app closed": LandingAlarmService checks and notifies, even with the app open
+        if (alarmKm <= 0 || alarmBusy || LandingAlarm.inService(this)) return
         val loc = me ?: return
         val now = System.currentTimeMillis()
-        if (now - lastAlarmAt < ALARM_MS) return
+        if (now - lastAlarmAt < LandingAlarm.INTERVAL_MS) return
         lastAlarmAt = now; alarmBusy = true
         val lat = loc.latitude; val lon = loc.longitude
-        val maxM = alarmKm * 1000.0
+        val km = alarmKm
         val done = HashSet(alarmed)
         alarmIo.execute {
-            val hits = try {
-                val flying = SondeHub.nearby(lat, lon, ALARM_SEARCH_M, 15 * 60)
-                    .filter { FlightLogic.phase(it.velV, now - it.timeMs) != Phase.NONE }
-                    .map { it.serial }.filter { it !in done }
-                FlightLogic.alarmHits(lat, lon, maxM, SondeHub.predictions(flying), now, done)
-            } catch (e: Exception) { emptyList() }
+            val hits = try { LandingAlarm.check(lat, lon, km, done, now) } catch (e: Exception) { emptyList() }
             ui.post {
                 alarmBusy = false
                 if (hits.isNotEmpty() && alarmKm > 0) fireAlarm(hits)
@@ -431,12 +439,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
             (getSystemService(VIBRATOR_SERVICE) as Vibrator)
                 .vibrate(VibrationEffect.createWaveform(longArrayOf(0, 600, 300, 600, 300, 600), -1))
         } catch (_: Exception) {}
-        val now = System.currentTimeMillis()
-        val lines = hits.joinToString("\n") { h ->
-            val d = fmtDist(h.distM).let { "${it.first} ${it.second}" }
-            val eta = if (h.landing.timeMs > now) " " + getString(R.string.alarm_eta, ((h.landing.timeMs - now) / 60_000).toInt()) else ""
-            getString(R.string.alarm_line, h.serial, d, eta)
-        }
+        val lines = LandingAlarm.lines(this, hits)
         val first = hits.first().serial
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle(R.string.alarm_title)
@@ -466,6 +469,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != 1) return // 2: notifications for the landing alarm
         if (grantResults.any { it == PackageManager.PERMISSION_GRANTED }) startLocation()
         else Toast.makeText(this, getString(R.string.no_location_perm), Toast.LENGTH_LONG).show()
     }
@@ -478,7 +482,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
             cur.provider == LocationManager.GPS_PROVIDER && location.time - cur.time < 15000) return
         me = location
         if (firstFix) ui.post { fetch() }
-        // Moving (>= ~7 km/h): the GPS course is the travel direction and is immune to
+        // Moving (>= 1.2 m/s, ~4 km/h): the GPS course is the travel direction and is immune to
         // magnetic interference (car body, mounts, electronics).
         if (location.hasBearing() && location.hasSpeed() && location.speed >= 1.2f &&
             (!location.hasBearingAccuracy() || location.bearingAccuracyDegrees <= 30f)) {
@@ -608,7 +612,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     private var compassOffset = 0f
     /** false: always the phone's compass (needle follows where the phone points).
      *  true: GPS course while moving (phone fixed in a car mount, avoids magnetic interference). */
-    private var gpsWhenMoving = false
+    private var gpsWhenMoving = true
     private var mapStyle = "dark"
     private var mapBrightness = 0
 
@@ -1029,7 +1033,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
             .putString("mapStyle", style).putInt("mapBrightness", mapBrightness).apply()
     }
 
-    /** Top bar: "PT2VHF Sonde Finder 1.11.0", version in a lighter tone. */
+    /** Top bar: "PT2VHF Sonde Finder <version>", version in a lighter tone. */
     private fun showTitle() {
         val name = "PT2VHF Sonde Finder"
         val t = android.text.SpannableString("$name ${UpdateManager.installedVersion(this)}")
@@ -1085,7 +1089,12 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
             altRow.addView(chip(getString(R.string.unit_ft), feet) { feet = true; fill() })
             tRow.addView(chip("°C", !fahr) { fahr = false; fill() })
             tRow.addView(chip("°F", fahr) { fahr = true; fill() })
-            for (k in ALARM_KM) aRow.addView(chip(if (k == 0) getString(R.string.alarm_off) else "$k km", k == alarm) { alarm = k; fill() })
+            for (k in LandingAlarm.KM) aRow.addView(chip(if (k == 0) getString(R.string.alarm_off) else "$k km", k == alarm) { alarm = k; fill() })
+        }
+        val bg = android.widget.CheckBox(this).apply {
+            text = getString(R.string.alarm_bg_label); setTextColor(WHITE); textSize = 14f
+            isChecked = LandingAlarm.background(this@MainActivity)
+            setPadding(0, (6 * d).toInt(), 0, (6 * d).toInt())
         }
         fill()
         box.addView(label(getString(R.string.units_alt_label)))
@@ -1096,6 +1105,9 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         box.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(mRow) })
         box.addView(label(getString(R.string.alarm_label)))
         box.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(aRow) })
+        box.addView(bg, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = (8 * d).toInt()
+        })
         box.addView(TextView(this).apply {
             text = getString(R.string.alarm_hint)
             textSize = 12f; setTextColor(MUTED); setPadding(0, (10 * d).toInt(), 0, 0)
@@ -1109,7 +1121,12 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
                 if (style != mapStyle) { map.setStyleName(style); saveMapSettings(style) }
                 if (alarm != alarmKm) { alarmKm = alarm; alarmed.clear(); lastAlarmAt = 0 }
                 getSharedPreferences("cfg", MODE_PRIVATE).edit().putBoolean("altFeet", feet)
-                    .putBoolean("tempF", fahr).putInt("alarmKm", alarm).apply()
+                    .putBoolean("tempF", fahr).putInt("alarmKm", alarm).putBoolean("alarmBg", bg.isChecked).apply()
+                // Android 13+: the alarm notification needs permission (asked only when it is used)
+                if (alarm > 0 && bg.isChecked && android.os.Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 2)
+                LandingAlarmService.sync(this)
                 render()
             }
             .show()
@@ -1251,7 +1268,6 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         b.setTextColor(when { d == null || d > DETECT_MAX_M -> MUTED; d < 50 -> GREEN; d < 300 -> AMBER; else -> ACCENT })
     }
 
-    /** "Metal detector": beeps and vibrates faster as you get closer (starts at 3 km). */
     /**
      * Geiger-counter style: short clicks whose rate rises on a log scale as you get closer,
      * from one click every ~2.5 s at 5 km to ~16 per second within 5 m (slightly irregular,
@@ -1360,9 +1376,47 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         Toast.makeText(this, getString(R.string.coords_copied), Toast.LENGTH_SHORT).show()
     }
 
+    /** Copy button: copy the coordinates (as before) or share the sonde with other apps. */
+    private fun showCopyShare() {
+        if (sonde == null) return
+        AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setItems(arrayOf(getString(R.string.copy_coords), getString(R.string.share_sonde))) { _, i ->
+                if (i == 0) copyCoords() else share()
+            }
+            .show()
+    }
+
+    /** Text for WhatsApp etc.: serial, last position and predicted landing (with address and map links). */
+    private fun share() {
+        val s = sonde ?: return
+        val now = System.currentTimeMillis()
+        fun link(lat: Double, lon: Double) = String.format(Locale.US, "https://maps.google.com/?q=%.6f,%.6f", lat, lon)
+        fun coords(lat: Double, lon: Double) = String.format(Locale.US, "%.6f, %.6f", lat, lon)
+        val out = StringBuilder(getString(R.string.share_head, s.serial, s.type).trim()).append('\n')
+        out.append(getString(R.string.share_last, coords(s.lat, s.lon), fmtAlt(s.alt), ageText((now - s.timeMs).coerceAtLeast(0) / 1000)))
+        places[placeKey(s.lat, s.lon)]?.takeIf { it.isNotBlank() }?.let { out.append('\n').append(it) }
+        out.append('\n').append(link(s.lat, s.lon))
+        pred?.landing?.let { l ->
+            val time = if (l.timeMs > 0) " (~" + fmtClock(l.timeMs) + ")" else ""
+            out.append("\n\n").append(getString(R.string.share_landing, coords(l.lat, l.lon), time))
+            places[placeKey(l.lat, l.lon)]?.takeIf { it.isNotBlank() }?.let { out.append('\n').append(it) }
+            out.append('\n').append(link(l.lat, l.lon))
+        }
+        out.append("\n\nSondeHub: https://sondehub.org/#!f=${Uri.encode(s.serial)}&q=${Uri.encode(s.serial)}")
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, out.toString())
+        try { startActivity(Intent.createChooser(send, getString(R.string.share_sonde))) } catch (_: Exception) {}
+    }
+
+    /**
+     * Navigate: to the predicted landing when there is one (the place shown on the card), else the
+     * last position; on the compass screen, the chosen target.
+     */
     private fun navigate() {
         val s = sonde ?: return
-        val (lat, lon) = if (targetLanding) pred?.landing?.let { Pair(it.lat, it.lon) } ?: Pair(s.lat, s.lon) else Pair(s.lat, s.lon)
+        val land = pred?.landing
+        val toLanding = land != null && (!compassMode || targetLanding)
+        val (lat, lon) = if (toLanding) Pair(land!!.lat, land.lon) else Pair(s.lat, s.lon)
+        Toast.makeText(this, if (toLanding) R.string.nav_to_landing else R.string.nav_to_last, Toast.LENGTH_SHORT).show()
         val uri = Uri.parse(String.format(Locale.US, "geo:%.6f,%.6f?q=%.6f,%.6f(%s)", lat, lon, lat, lon, Uri.encode(s.serial)))
         try { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
         catch (e: Exception) { Toast.makeText(this, getString(R.string.no_nav_app), Toast.LENGTH_SHORT).show() }

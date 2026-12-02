@@ -163,7 +163,7 @@
     <string name="stale_data">Atualizado %1$s</string>
     <string name="alarm_label">ALARME DE POUSO</string>
     <string name="alarm_off">Desligado</string>
-    <string name="alarm_hint">Toca e vibra quando o pouso previsto de uma sonda no ar ficar a até esta distância de você. Funciona com o app aberto.</string>
+    <string name="alarm_hint">Toca e vibra quando o pouso previsto de uma sonda no ar ficar a até esta distância de você.</string>
     <string name="alarm_title">Alarme de pouso</string>
     <string name="alarm_line">%1$s: pouso previsto a %2$s de você%3$s</string>
     <string name="alarm_eta">(~%1$d min)</string>
@@ -185,4 +185,19 @@
     <string name="last_place">Local da última posição</string>
     <string name="landed_label">Pousou</string>
     <string name="map_type_label">TIPO DE MAPA</string>
+    <string name="alarm_bg_label">Também com o app fechado (notificação fixa)</string>
+    <string name="alarm_ch_running">Alarme de pouso em execução</string>
+    <string name="alarm_running_title">Alarme de pouso ligado</string>
+    <string name="alarm_running_text">Vigiando pousos a até %1$d km de você</string>
+    <string name="alarm_running_stop">Desligar</string>
+    <string name="share_sonde">Compartilhar sonda</string>
+    <string name="share_head">Radiossonda %1$s %2$s</string>
+    <string name="share_last">Última posição: %1$s · %2$s · %3$s</string>
+    <string name="share_landing">Pouso previsto: %1$s%2$s</string>
+    <string name="nav_to_landing">Navegando até o pouso previsto</string>
+    <string name="nav_to_last">Navegando até a última posição</string>
+    <string name="invite_title">Participe do teste no Google Play</string>
+    <string name="invite_msg">O Sonde Finder está em teste fechado no Google Play e precisa de testadores para ser liberado. Cadastre-se no site, desinstale este APK e instale o app pelo Google Play (os dois são assinados de forma diferente e não instalam um por cima do outro).</string>
+    <string name="invite_join">Tornar-se testador</string>
+    <string name="invite_never">Não mostrar de novo</string>
 </resources>

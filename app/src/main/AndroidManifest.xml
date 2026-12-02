@@ -5,6 +5,10 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- landing alarm with the app closed (LandingAlarmService) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <application
@@ -29,5 +33,9 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:configChanges="keyboardHidden|screenSize|orientation" />
+        <service
+            android:name=".LandingAlarmService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
     </application>
 </manifest>

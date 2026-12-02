@@ -163,7 +163,7 @@
     <string name="stale_data">Aggiornato %1$s</string>
     <string name="alarm_label">ALLARME DI ATTERRAGGIO</string>
     <string name="alarm_off">Spento</string>
-    <string name="alarm_hint">Suona e vibra quando l\'atterraggio previsto di una sonda in volo è entro questa distanza da te. Funziona con l\'app aperta.</string>
+    <string name="alarm_hint">Suona e vibra quando l\'atterraggio previsto di una sonda in volo è entro questa distanza da te.</string>
     <string name="alarm_title">Allarme di atterraggio</string>
     <string name="alarm_line">%1$s: atterraggio previsto a %2$s da te%3$s</string>
     <string name="alarm_eta">(~%1$d min)</string>
@@ -185,4 +185,19 @@
     <string name="last_place">Luogo dell’ultima posizione</string>
     <string name="landed_label">Atterrata</string>
     <string name="map_type_label">TIPO DI MAPPA</string>
+    <string name="alarm_bg_label">Anche con l\'app chiusa (notifica fissa)</string>
+    <string name="alarm_ch_running">Allarme di atterraggio attivo</string>
+    <string name="alarm_running_title">Allarme di atterraggio acceso</string>
+    <string name="alarm_running_text">Controlla gli atterraggi entro %1$d km da te</string>
+    <string name="alarm_running_stop">Disattiva</string>
+    <string name="share_sonde">Condividi sonda</string>
+    <string name="share_head">Radiosonda %1$s %2$s</string>
+    <string name="share_last">Ultima posizione: %1$s · %2$s · %3$s</string>
+    <string name="share_landing">Atterraggio previsto: %1$s%2$s</string>
+    <string name="nav_to_landing">Navigazione verso l\'atterraggio previsto</string>
+    <string name="nav_to_last">Navigazione verso l\'ultima posizione</string>
+    <string name="invite_title">Partecipa al test su Google Play</string>
+    <string name="invite_msg">Sonde Finder è in test chiuso su Google Play e servono tester per pubblicarlo. Iscriviti sul sito, disinstalla questo APK e installa l\'app da Google Play (sono firmati in modo diverso e non si installano uno sopra l\'altro).</string>
+    <string name="invite_join">Diventa tester</string>
+    <string name="invite_never">Non mostrare più</string>
 </resources>

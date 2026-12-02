@@ -9,8 +9,8 @@ android {
         applicationId = "com.pt2vhf.sondefinder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "1.12.0"
+        versionCode = 20
+        versionName = "1.13.0"
         // Real phones only (ARM); x86 builds exist only for emulators and double the APK size.
         // -Pemulator (screenshot workflow only) keeps the x86_64 libraries for the CI emulator.
         if (!project.hasProperty("emulator")) ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
@@ -57,4 +57,6 @@ dependencies {
     // Play build only: Google Play In-App Updates (the site APK uses UpdateManager).
     "playImplementation"("com.google.android.play:app-update:2.1.0")
     testImplementation("junit:junit:4.13.2")
+    // real org.json in unit tests (the Android stub throws), for the SondeHub parsing tests
+    testImplementation("org.json:json:20240303")
 }

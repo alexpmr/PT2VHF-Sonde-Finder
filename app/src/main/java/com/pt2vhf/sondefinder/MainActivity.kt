@@ -115,7 +115,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     private var manualSerial: String? = null
     private var radiusKm = 10
     private var pendingSerial: String? = null // from the alarm notification: select it once the list arrives
-    private var windowH = 6
+    private var windowH = 12 // default 12 h: with 6 h a sonde launched in the morning was already gone at night
     private var recoveries: Map<String, Recovery> = emptyMap()
     private var lastRecAt = 0L
     private var hideRecovered = false
@@ -136,7 +136,12 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         locations = getSystemService(LOCATION_SERVICE) as LocationManager
 
         getSharedPreferences("cfg", MODE_PRIVATE).let {
-            radiusKm = it.getInt("radiusKm", 10).coerceIn(1, MAX_RADIUS_KM); windowH = it.getInt("windowH", 6)
+            radiusKm = it.getInt("radiusKm", 10).coerceIn(1, MAX_RADIUS_KM); windowH = it.getInt("windowH", 12)
+            // 1.13.0: the old 6 h default becomes 12 h once (6 h was almost always the untouched default)
+            if (!it.getBoolean("window12", false)) {
+                if (windowH == 6) { windowH = 12; it.edit().putInt("windowH", 12).apply() }
+                it.edit().putBoolean("window12", true).apply()
+            }
             hideRecovered = it.getBoolean("hideRecovered", false)
             mapHeadingUp = it.getBoolean("mapHeadingUp", false)
             compassOffset = it.getFloat("compassOffset", 0f)
@@ -380,12 +385,22 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
         }
     }
 
+    /**
+     * Track period long enough to include the whole flight of a sonde last heard [ageMs] ago
+     * (a flight lasts ~2–3 h). The API accepts only some values: 6h, 12h, 1d, 3d.
+     */
+    private fun trackDuration(ageMs: Long): String {
+        val h = ageMs / 3_600_000L
+        return when { h < 3 -> "6h"; h < 9 -> "12h"; h < 21 -> "1d"; else -> "3d" }
+    }
+
     /** Track and prediction of the selected sonde, on their own thread so the list keeps updating. */
     private fun fetchDetail(serial: String, archived: SondeHub.Flight?) {
         if (detailBusy) return
         detailBusy = true
+        val ageMs = sonde?.takeIf { it.serial == serial && it.timeMs > 0 }?.let { System.currentTimeMillis() - it.timeMs } ?: 0L
         detailIo.execute {
-            var tr = try { SondeHub.track(serial) } catch (e: Exception) { null }
+            var tr = try { SondeHub.track(serial, trackDuration(ageMs)) } catch (e: Exception) { null }
             var pr = try { SondeHub.prediction(serial) } catch (e: Exception) { null }
             // old flights: no live track/prediction any more, use the archived summary
             if (archived != null) {

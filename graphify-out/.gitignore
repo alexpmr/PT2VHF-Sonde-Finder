@@ -1,0 +1,4 @@
+# local to each machine: interpreter path, scan root and extraction cache
+.graphify_python
+.graphify_root
+cache/

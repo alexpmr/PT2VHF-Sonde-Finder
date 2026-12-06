@@ -18,20 +18,20 @@ class FormatTest {
     }
 
     @Test fun altitudeKeepsNumberAndUnitTogether() {
-        assertEquals("1.075m", Format.altText(1075.0, false, br))
-        assertEquals("3.527ft", Format.altText(1075.0, true, br))
+        assertEquals("1.075\u00A0m", Format.altText(1075.0, false, br))
+        assertEquals("3.527\u00A0ft", Format.altText(1075.0, true, br))
         assertEquals("—", Format.altText(Double.NaN, false, br))
     }
 
     @Test fun temperatureUsesRealMinusSign() {
-        assertEquals("−56,5°C", Format.tempText(-56.5, false, br))
-        assertEquals("32,0°F", Format.tempText(0.0, true, br))
+        assertEquals("−56,5\u00A0°C", Format.tempText(-56.5, false, br))
+        assertEquals("32,0\u00A0°F", Format.tempText(0.0, true, br))
         assertEquals("—", Format.tempText(Double.NaN, true, br))
     }
 
     @Test fun pressureKeepsTwoDecimalsWhenSmall() {
-        assertEquals("1013,2hPa", Format.pressText(1013.2, br))
-        assertEquals("5,43hPa", Format.pressText(5.432, br))
+        assertEquals("1013,2\u00A0hPa", Format.pressText(1013.2, br))
+        assertEquals("5,43\u00A0hPa", Format.pressText(5.432, br))
         assertEquals("—", Format.pressText(0.0, br))
         assertEquals("—", Format.pressText(Double.NaN, br))
     }

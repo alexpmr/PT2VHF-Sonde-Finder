@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">PT2VHF Sonde Finder</string>
+    <!-- name under the launcher icon only: the full name gets cut there -->
+    <string name="launcher_name" translatable="false">Sonde Finder</string>
     <string name="connecting">Connecting…</string>
     <string name="waiting_gps">Waiting for GPS</string>
     <string name="waiting_gps_lc">waiting for GPS…</string>

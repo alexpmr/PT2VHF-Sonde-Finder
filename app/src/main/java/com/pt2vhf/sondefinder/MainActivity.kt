@@ -38,6 +38,8 @@ class MainActivity : Activity(), LocationListener {
 
     companion object {
         const val MAX_RADIUS_KM = 25
+        const val DEFAULT_RADIUS_KM = 25  // filter until the user changes it: widest radius...
+        const val DEFAULT_WINDOW_H = 24   // ...and the last 24 h (must be one of WINDOWS_H)
         val WINDOWS_H = intArrayOf(1, 3, 6, 12, 24, 48, 168, 360, 720, 2160, 4320, 8760)
         const val DETAIL_MS = 30_000L     // track / prediction refresh
         const val STALE_MS = 30_000L      // no fresh list for this long: say so instead of "live"
@@ -87,9 +89,9 @@ class MainActivity : Activity(), LocationListener {
     private var autoFitDone = false
     private var all: List<Sonde> = emptyList()
     private var manualSerial: String? = null
-    private var radiusKm = 10
+    private var radiusKm = DEFAULT_RADIUS_KM
     private var pendingSerial: String? = null // from the alarm notification: select it once the list arrives
-    private var windowH = 12 // default 12 h: with 6 h a sonde launched in the morning was already gone at night
+    private var windowH = DEFAULT_WINDOW_H
     private var recoveries: Map<String, Recovery> = emptyMap()
     private var lastRecAt = 0L
     private var hideRecovered = false
@@ -110,7 +112,7 @@ class MainActivity : Activity(), LocationListener {
         locations = getSystemService(LOCATION_SERVICE) as LocationManager
 
         getSharedPreferences("cfg", MODE_PRIVATE).let {
-            radiusKm = it.getInt("radiusKm", 10).coerceIn(1, MAX_RADIUS_KM); windowH = it.getInt("windowH", 12)
+            radiusKm = it.getInt("radiusKm", DEFAULT_RADIUS_KM).coerceIn(1, MAX_RADIUS_KM); windowH = it.getInt("windowH", DEFAULT_WINDOW_H)
             // 1.13.0: the old 6 h default becomes 12 h once (6 h was almost always the untouched default)
             if (!it.getBoolean("window12", false)) {
                 if (windowH == 6) { windowH = 12; it.edit().putInt("windowH", 12).apply() }

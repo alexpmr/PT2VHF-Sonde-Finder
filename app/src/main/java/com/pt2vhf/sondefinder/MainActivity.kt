@@ -121,7 +121,8 @@ class MainActivity : Activity(), LocationListener {
             mapStyle = it.getString("mapStyle", "dark") ?: "dark"
             mapBrightness = it.getInt("mapBrightness", 0)
             sortByAge = it.getBoolean("sortByAge", false)
-            alarmKm = it.getInt("alarmKm", 0).takeIf { k -> k in LandingAlarm.KM } ?: 0
+            alarmKm = LandingAlarm.km(this)
+            detectorWanted = it.getBoolean("detectorOn", true)
             altFeet = it.getBoolean("altFeet", false)
             tempF = it.getBoolean("tempF", false)
         }
@@ -135,13 +136,13 @@ class MainActivity : Activity(), LocationListener {
         }
         renderHeadingMode()
         findViewById<View>(R.id.btnSound).setOnClickListener {
-            detector.set(!detector.on)
+            setDetector(!detector.on)
             Toast.makeText(this, if (detector.on) R.string.detector_on_toast else R.string.detector_off, Toast.LENGTH_SHORT).show()
         }
         findViewById<View>(R.id.btnFilter).setOnClickListener { showFilterDialog() }
         findViewById<View>(R.id.btnList).setOnClickListener { showListDialog() }
         findViewById<View>(R.id.btnAuto).setOnClickListener { select(null) }
-        findViewById<View>(R.id.btnDetector).setOnClickListener { detector.set(!detector.on) }
+        findViewById<View>(R.id.btnDetector).setOnClickListener { setDetector(!detector.on) }
 
         findViewById<View>(R.id.navMap).setOnClickListener { showCompass(false) }
         findViewById<View>(R.id.navCompass).setOnClickListener { showCompass(true) }
@@ -185,6 +186,7 @@ class MainActivity : Activity(), LocationListener {
         head.register()
         ui.post(poll)
         ui.post(tick)
+        detector.set(detectorWanted) // onPause silences it; back on screen it returns to what the user left
         StoreUpdate.onResume(this)
     }
 
@@ -819,6 +821,15 @@ class MainActivity : Activity(), LocationListener {
         val r = FloatArray(1)
         Location.distanceBetween(u.latitude, u.longitude, t.first, t.second, r)
         return r[0]
+    }
+
+    private var detectorWanted = true // on until the user turns it off; remembered between sessions
+
+    /** Detector buttons: turn it on/off and remember the choice for the next time the app opens. */
+    private fun setDetector(on: Boolean) {
+        detectorWanted = on
+        getSharedPreferences("cfg", MODE_PRIVATE).edit().putBoolean("detectorOn", on).apply()
+        detector.set(on)
     }
 
     private fun updateDetectorLabel(d: Float?) {

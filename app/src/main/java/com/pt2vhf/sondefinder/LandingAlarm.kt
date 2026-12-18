@@ -7,6 +7,7 @@ object LandingAlarm {
     const val INTERVAL_MS = 60_000L     // one check per minute
     const val SEARCH_M = 400_000        // flying sondes this far away may still land near the user
     val KM = intArrayOf(0, 2, 5, 10, 20, 50)
+    const val DEFAULT_KM = 5            // on at 5 km until the user chooses another distance (or off) in Settings
 
     /** Blocking (network): flying sondes whose predicted landing is within [km] of the user. */
     fun check(lat: Double, lon: Double, km: Int, alerted: Set<String>, now: Long = System.currentTimeMillis()): List<FlightLogic.AlarmHit> {
@@ -25,7 +26,7 @@ object LandingAlarm {
             c.getString(R.string.alarm_line, h.serial, d, eta)
         }
 
-    fun km(c: Context) = c.getSharedPreferences("cfg", Context.MODE_PRIVATE).getInt("alarmKm", 0).takeIf { it in KM } ?: 0
+    fun km(c: Context) = c.getSharedPreferences("cfg", Context.MODE_PRIVATE).getInt("alarmKm", DEFAULT_KM).takeIf { it in KM } ?: 0
     fun background(c: Context) = c.getSharedPreferences("cfg", Context.MODE_PRIVATE).getBoolean("alarmBg", false)
 
     /** True when the service does the checks (alarm on and "also with the app closed" chosen). */

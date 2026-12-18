@@ -49,7 +49,7 @@ O APK sai em `app/build/outputs/apk/release/` (assinado com a chave de debug, pa
 ### Assinatura e atualizações
 
 A versão do Google Play usa o aviso de atualização do próprio Play (In-App Updates, flexível: baixa em segundo plano e pede para reiniciar). A versão do site (APK)
-verifica uma vez por dia (e pelo botão ⓘ › Verificar atualizações) o catálogo
+verifica a cada abertura do app (e pelo botão ⓘ › Verificar atualizações) o catálogo
 `https://www.pt2vhf.com/update.php?product=sonde&platform=android&kind=apk`, no mesmo formato do
 PT2VHF Speed Alert (versão, notas, link `download.php?product=sonde&file=PT2VHF-Sonde-Finder-vX.Y.Z.apk`,
 tamanho e SHA-256). O APK baixado é conferido e entregue ao instalador do Android.

@@ -24,7 +24,6 @@ import java.security.MessageDigest
  */
 object UpdateManager {
     private const val CATALOG = "https://www.pt2vhf.com/update.php?product=sonde&platform=android&kind=apk"
-    private const val DAY_MS = 24 * 3600 * 1000L
 
     private data class Pkg(val version: String, val notes: String, val url: String,
                            val sha256: String, val size: Long, val filename: String)
@@ -85,15 +84,12 @@ object UpdateManager {
         return null
     }
 
-    /** Silent check at most once a day (startup); [manual] shows every outcome. */
+    /** Silent check every time the app opens; [manual] shows every outcome. */
     fun check(a: Activity, manual: Boolean) {
-        val prefs = a.getSharedPreferences("cfg", Activity.MODE_PRIVATE)
-        if (!manual && System.currentTimeMillis() - prefs.getLong("lastUpdateCheck", 0) < DAY_MS) return
         val installed = installedVersion(a)
         Thread {
             try {
                 val pkg = latest()
-                prefs.edit().putLong("lastUpdateCheck", System.currentTimeMillis()).apply()
                 a.runOnUiThread {
                     if (a.isFinishing) return@runOnUiThread
                     if (pkg == null || !newer(pkg.version, installed)) {

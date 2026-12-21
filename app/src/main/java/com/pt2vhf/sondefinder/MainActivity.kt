@@ -37,6 +37,8 @@ import kotlin.math.roundToInt
 class MainActivity : Activity(), LocationListener {
 
     companion object {
+        /** Serial of the sonde to select when the screen opens from an alarm. */
+        const val EXTRA_SERIAL = "serial"
         const val MAX_RADIUS_KM = 25
         const val DEFAULT_RADIUS_KM = 25  // filter until the user changes it: widest radius...
         const val DEFAULT_WINDOW_H = 24   // ...and the last 24 h (must be one of WINDOWS_H)
@@ -168,15 +170,14 @@ class MainActivity : Activity(), LocationListener {
         findViewById<View>(R.id.btnNav).setOnClickListener { navigate() }
         showCompass(false)
         render()
-        pendingSerial = intent?.getStringExtra(LandingAlarmService.EXTRA_SERIAL)
-        LandingAlarmService.sync(this)
+        pendingSerial = intent?.getStringExtra(EXTRA_SERIAL)
         TesterInvite.maybeShow(this)
     }
 
     /** Tap on the alarm notification while the screen is already open. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        val serial = intent.getStringExtra(LandingAlarmService.EXTRA_SERIAL) ?: return
+        val serial = intent.getStringExtra(EXTRA_SERIAL) ?: return
         showCompass(false)
         if (all.any { it.serial == serial }) select(serial) else pendingSerial = serial
     }
@@ -755,17 +756,12 @@ class MainActivity : Activity(), LocationListener {
 
     /** Settings: units (altitude m/ft, temperature °C/°F), map type and the landing alarm. */
     private fun showSettings() = Dialogs.settings(this,
-        Dialogs.Settings(altFeet, tempF, mapStyle, alarmKm, LandingAlarm.background(this))) { s ->
+        Dialogs.Settings(altFeet, tempF, mapStyle, alarmKm)) { s ->
         altFeet = s.feet; tempF = s.fahrenheit
         if (s.mapStyle != mapStyle) { map.setStyleName(s.mapStyle); saveMapSettings(s.mapStyle) }
         if (s.alarmKm != alarmKm) { alarmKm = s.alarmKm; alarm.reset() }
         getSharedPreferences("cfg", MODE_PRIVATE).edit().putBoolean("altFeet", s.feet)
-            .putBoolean("tempF", s.fahrenheit).putInt("alarmKm", s.alarmKm).putBoolean("alarmBg", s.alarmBg).apply()
-        // Android 13+: the alarm notification needs permission (asked only when it is used)
-        if (s.alarmKm > 0 && s.alarmBg && android.os.Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 2)
-        LandingAlarmService.sync(this)
+            .putBoolean("tempF", s.fahrenheit).putInt("alarmKm", s.alarmKm).apply()
         render()
     }
 

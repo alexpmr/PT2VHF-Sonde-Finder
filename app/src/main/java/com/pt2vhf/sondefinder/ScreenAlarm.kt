@@ -22,8 +22,7 @@ class ScreenAlarm(private val ctx: Context, private val ui: Handler, private val
 
     fun check(lat: Double, lon: Double) {
         val km = kmSetting()
-        // "also with the app closed": LandingAlarmService checks and notifies, even with the app open
-        if (km <= 0 || busy || LandingAlarm.inService(ctx)) return
+        if (km <= 0 || busy) return
         val now = System.currentTimeMillis()
         if (now - lastAt < LandingAlarm.INTERVAL_MS) return
         lastAt = now; busy = true

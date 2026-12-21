@@ -2,7 +2,7 @@ package com.pt2vhf.sondefinder
 
 import android.content.Context
 
-/** Landing alarm check, shared by the screen (app open) and LandingAlarmService (app closed). */
+/** Landing alarm check, run by the screen while the app is open (ScreenAlarm). */
 object LandingAlarm {
     const val INTERVAL_MS = 60_000L     // one check per minute
     const val SEARCH_M = 400_000        // flying sondes this far away may still land near the user
@@ -27,8 +27,4 @@ object LandingAlarm {
         }
 
     fun km(c: Context) = c.getSharedPreferences("cfg", Context.MODE_PRIVATE).getInt("alarmKm", DEFAULT_KM).takeIf { it in KM } ?: 0
-    fun background(c: Context) = c.getSharedPreferences("cfg", Context.MODE_PRIVATE).getBoolean("alarmBg", false)
-
-    /** True when the service does the checks (alarm on and "also with the app closed" chosen). */
-    fun inService(c: Context) = km(c) > 0 && background(c)
 }

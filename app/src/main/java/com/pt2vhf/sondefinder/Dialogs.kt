@@ -111,8 +111,7 @@ object Dialogs {
     }
 
     /** What the Settings dialog edits. */
-    data class Settings(val feet: Boolean, val fahrenheit: Boolean, val mapStyle: String, val alarmKm: Int,
-                        val alarmBg: Boolean)
+    data class Settings(val feet: Boolean, val fahrenheit: Boolean, val mapStyle: String, val alarmKm: Int)
 
     /** Settings: units (altitude m/ft, temperature °C/°F), map type and the landing alarm. */
     fun settings(a: Activity, cur: Settings, onApply: (Settings) -> Unit) {
@@ -135,11 +134,6 @@ object Dialogs {
             tRow.addView(chip(a, "°F", fahr) { fahr = true; fill() })
             for (k in LandingAlarm.KM) aRow.addView(chip(a, if (k == 0) a.getString(R.string.alarm_off) else "$k km", k == alarm) { alarm = k; fill() })
         }
-        val bg = CheckBox(a).apply {
-            text = a.getString(R.string.alarm_bg_label); setTextColor(MainActivity.WHITE); textSize = 14f
-            isChecked = cur.alarmBg
-            setPadding(0, (6 * d).toInt(), 0, (6 * d).toInt())
-        }
         fill()
         box.addView(label(a, a.getString(R.string.units_alt_label)))
         box.addView(altRow)
@@ -149,9 +143,6 @@ object Dialogs {
         box.addView(scroll(a, mRow))
         box.addView(label(a, a.getString(R.string.alarm_label)))
         box.addView(scroll(a, aRow))
-        box.addView(bg, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = (8 * d).toInt()
-        })
         box.addView(TextView(a).apply {
             text = a.getString(R.string.alarm_hint)
             textSize = 12f; setTextColor(MainActivity.MUTED); setPadding(0, (10 * d).toInt(), 0, 0)
@@ -160,7 +151,7 @@ object Dialogs {
             .setTitle(R.string.settings_title)
             .setView(ScrollView(a).apply { addView(box) })
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.apply) { _, _ -> onApply(Settings(feet, fahr, style, alarm, bg.isChecked)) }
+            .setPositiveButton(R.string.apply) { _, _ -> onApply(Settings(feet, fahr, style, alarm)) }
             .show()
     }
 

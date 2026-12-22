@@ -16,14 +16,10 @@ import com.google.android.play.core.install.model.UpdateAvailability
  */
 object StoreUpdate {
     private const val REQ = 4711
-    private const val DAY_MS = 24 * 3600 * 1000L
     private var listening = false
 
+    /** Asks Play every time the app opens; [manual] also says when there is nothing new. */
     fun check(a: Activity, manual: Boolean) {
-        val prefs = a.getSharedPreferences("cfg", Activity.MODE_PRIVATE)
-        val now = System.currentTimeMillis()
-        if (!manual && now - prefs.getLong("playUpdCheck", 0L) < DAY_MS) return
-        prefs.edit().putLong("playUpdCheck", now).apply()
         val mgr = AppUpdateManagerFactory.create(a)
         if (!listening) {
             listening = true

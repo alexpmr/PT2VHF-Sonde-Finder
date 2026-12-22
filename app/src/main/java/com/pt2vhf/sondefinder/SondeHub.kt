@@ -34,7 +34,7 @@ data class Prediction(val path: List<Point>) {
 /** Minimal client for the public SondeHub v2 REST API (https://api.v2.sondehub.org). */
 object SondeHub {
     private const val BASE = "https://api.v2.sondehub.org"
-    private const val UA = "PT2VHF-SondeFinder/1.0 (Android)"
+    private val UA = "PT2VHF-SondeFinder/${BuildConfig.VERSION_NAME} (Android)"
 
     // readMs: live requests must fail fast (a stuck request holds back the next update);
     // history summaries are slow on the server and keep the long timeout.
@@ -95,8 +95,11 @@ object SondeHub {
     }
 
     /** Latest telemetry of every sonde heard within [radiusM] of the point in the last [lastSec]. */
-    fun nearby(lat: Double, lon: Double, radiusM: Int, lastSec: Int): List<Sonde> {
-        val body = get("/sondes?lat=$lat&lon=$lon&distance=$radiusM&last=$lastSec", 15000)
+    fun nearby(lat: Double, lon: Double, radiusM: Int, lastSec: Int): List<Sonde> =
+        parseNearby(get("/sondes?lat=$lat&lon=$lon&distance=$radiusM&last=$lastSec", 15000))
+
+    // Parsing kept apart from the network so the unit tests can feed real API answers.
+    internal fun parseNearby(body: String): List<Sonde> {
         val root = JSONObject(body)
         val out = ArrayList<Sonde>()
         for (k in root.keys()) {
@@ -109,7 +112,11 @@ object SondeHub {
     /** Flight track (positions) of one sonde over the last [duration] (e.g. "3h"). */
     fun track(serial: String, duration: String = "6h"): List<Point> {
         val s = URLEncoder.encode(serial, "UTF-8")
-        val root = JSONObject(get("/sondes/telemetry?duration=$duration&serial=$s", 30000))
+        return parseTrack(serial, get("/sondes/telemetry?duration=$duration&serial=$s", 30000))
+    }
+
+    internal fun parseTrack(serial: String, body: String): List<Point> {
+        val root = JSONObject(body)
         val frames = root.optJSONObject(serial) ?: return emptyList()
         val out = ArrayList<Point>()
         for (k in frames.keys()) {
@@ -130,7 +137,11 @@ object SondeHub {
     fun predictions(serials: Collection<String>): Map<String, Prediction> {
         if (serials.isEmpty()) return emptyMap()
         val s = URLEncoder.encode(serials.joinToString(","), "UTF-8")
-        val arr = JSONArray(get("/predictions?vehicles=$s", 20000))
+        return parsePredictions(serials, get("/predictions?vehicles=$s", 20000))
+    }
+
+    internal fun parsePredictions(serials: Collection<String>, body: String): Map<String, Prediction> {
+        val arr = JSONArray(body)
         val out = HashMap<String, Prediction>()
         for (i in 0 until arr.length()) {
             val p = arr.optJSONObject(i) ?: continue
@@ -216,7 +227,11 @@ object SondeHub {
 
     /** Recovery reports (found / not found) within the area over the last [lastSec] (0 = all time). */
     fun recovered(lat: Double, lon: Double, radiusM: Int, lastSec: Int): Map<String, Recovery> {
-        val body = get("/recovered?lat=$lat&lon=$lon&distance=$radiusM&last=$lastSec", 20000).trim()
+        return parseRecovered(get("/recovered?lat=$lat&lon=$lon&distance=$radiusM&last=$lastSec", 20000))
+    }
+
+    internal fun parseRecovered(raw: String): Map<String, Recovery> {
+        val body = raw.trim()
         val arr: JSONArray = if (body.startsWith("[")) JSONArray(body) else {
             val o = JSONObject(body); val a = JSONArray(); for (k in o.keys()) o.optJSONObject(k)?.let { a.put(it) }; a
         }

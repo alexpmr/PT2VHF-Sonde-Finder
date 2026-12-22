@@ -1,9 +1,7 @@
-Versão 1.12.0: campo de pouso corrigido (sonda caindo: "~12 min" até o pouso; já no chão: horário estimado em que pousou); local do pouso com rua, bairro e cidade; tipo de mapa (inclusive satélite) nas Configurações; card do mapa recolhível; bússola maior e mais limpa, com balão subindo e paraquedas descendo no centro.
+Versão 1.13.2: botão "Ir até o pouso" (abre o Google Maps, o Waze ou outro app de navegação); compartilhar a sonda; altitude ou altura acima do solo com um toque no cartão; velocidade horizontal em km/h, m/s ou nós; temperatura em °C e °F; alarme de pouso a 5 km e detector de proximidade ligados por padrão; filtro padrão de 25 km e 24 h; rumo pelo GPS em movimento; verificação de versão nova a cada abertura.
 
 Notas para o Google Play (pt-BR):
 
-- Campo de pouso: tempo até o pouso enquanto a sonda cai e horário estimado do pouso quando já caiu.
-- Local do pouso com rua, bairro e cidade.
-- Tipo de mapa (inclusive satélite) nas Configurações.
-- Card do mapa recolhível (toque na alça) para ver mais mapa.
-- Bússola maior, sem textos extras, com ícone de balão ou paraquedas.
+- Toque no cartão de altitude para alternar entre altitude e altura acima do solo.
+- Configurações: velocidade horizontal em km/h, m/s ou nós.
+- Temperatura exibida em °C e °F ao mesmo tempo.

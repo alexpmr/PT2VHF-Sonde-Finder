@@ -6,7 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 
-/** Opening screen with the app title and www.PT2VHF.com, then the main screen. */
+/** Opening screen with the app title and www.PT2VHF.com for 5 s, then the main screen (which checks for a new version). */
 class SplashActivity : Activity() {
     private val ui = Handler(Looper.getMainLooper())
     private val next = Runnable {
@@ -19,7 +19,7 @@ class SplashActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_splash)
-        ui.postDelayed(next, 1800L)
+        ui.postDelayed(next, 5000L)
     }
 
     override fun onDestroy() {

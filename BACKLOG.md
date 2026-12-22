@@ -4,32 +4,27 @@ Itens relatados em testes. Registrar aqui; implementar quando o mantenedor pedir
 
 ## Aberto
 
-- **Rumo pelo GPS por padrão** (27/11/2026): nos testes, a bússola funcionou melhor com o GPS do que com o
-  magnetômetro. Deixar "GPS em movimento" como padrão (`gpsWhenMoving = true` em instalações novas e em quem
-  nunca mudou a opção). Parado, sem rumo do GPS, continua usando a bússola do celular.
-- **Ir até o pouso** (02/12/2026): botão que abre o Google Maps ou o Waze já navegando até o pouso previsto (ou a
-  última posição, se não houver previsão). Hoje o app mostra o endereço, mas não tem atalho para navegar.
-- **Compartilhar a sonda** (02/12/2026): enviar por WhatsApp/outros apps o ponto de pouso, o endereço e o link do
-  SondeHub, para combinar a busca com outros caçadores.
-- **Alarme de pouso com o app fechado** (02/12/2026): hoje só funciona com o app aberto. Rodar em segundo plano
-  (serviço em primeiro plano com notificação fixa "alarme ativo", exigida pelo Android), com opção de ligar/desligar.
-- **Levar a 1.12.0 ao Google Play** (02/12/2026): o teste fechado está na 1.9.0, sem o endereço do pouso. Quando o
-  mantenedor liberar: pedir a troca da chave de envio (Integridade do app › Assinatura; o certificado sai do AAB da
-  Release com `keytool -printcert -rfc -jarfile`) e enviar o AAB pronto da v1.12.0 ao teste fechado.
-- **Aviso no app para quem usa o APK do site** (02/12/2026): na versão `github`, mostrar uma mensagem com o botão
-  "Tornar-se testador" (link do teste do Play) e as instruções para desinstalar o APK e instalar pela loja, para
-  alcançar quem baixou o APK sem se cadastrar.
-- **Dividir a MainActivity** (02/12/2026): o arquivo concentra quase metade do código (tela, rede, sensores, alarme,
-  detector) sem testes; separar em partes menores para reduzir o risco de regressão.
-- **Testes da leitura do SondeHub** (02/12/2026): hoje só `FlightLogic`, `Units` e `Places.join` têm testes; cobrir o
-  parsing das respostas da API (sondas, trajetória, previsões) com exemplos reais.
-- **Pequenas correções** (02/12/2026, análise do código): comentário do limiar de rumo do GPS diz "~7 km/h", o
-  código usa 1,2 m/s (≈4,3 km/h); KDoc duplicado do detector ("3 km" e "5 km"); comentário de `showTitle` cita
-  "1.11.0"; comentário do `EXPECTED_CERT_SHA256` no `build-apk.yml` anterior à troca de chave; User-Agent do
-  SondeHub fixo em "1.0"; `radiusKm` inicializado com 100 mas sempre sobrescrito (padrão 10).
+- **Alarme de pouso com o app fechado** (02/12/2026): feito na versão de teste 1.13.0 (serviço em primeiro plano com
+  notificação fixa "alarme ativo") e retirado na 1.13.1, porque o Google Play só aceita esse tipo de serviço com uma
+  declaração na Play Console que inclui um vídeo mostrando o uso. Depende do mantenedor gravar o vídeo e preencher a
+  declaração; o código retirado está no commit `077834a`. Até lá o alarme funciona com o app aberto.
 
 ## Resolvido
 
+- **v1.13.2** — Pedidos do backlog: rumo pelo GPS em movimento por padrão (parado, continua a bússola do celular);
+  botão **Ir até o pouso**, que abre o app de navegação (Google Maps, Waze...) no pouso previsto ou na última
+  posição; **Compartilhar sonda** (última posição, pouso previsto, endereço e link do SondeHub); aviso no APK do site
+  convidando para o teste do Google Play ("Tornar-se testador", repetido a cada 3 dias até aceitar ou dispensar);
+  MainActivity dividida em partes menores (rumo, detector, alarme, consulta ao SondeHub, endereços); testes da
+  leitura das respostas do SondeHub; pequenas correções (comentários do limiar de rumo do GPS, do detector, de
+  `showTitle` e da chave no `build-apk.yml`; User-Agent do SondeHub com a versão do app; raio inicial igual ao padrão).
+  "Levar a 1.12.0 ao Google Play" deixou de valer: a chave de envio foi trocada em 19/12/2026 e o teste fechado
+  recebeu a 1.13.1 e a 1.13.2.
+  Pedidos feitos nos testes: nome curto "Sonde Finder" no ícone do celular; alarme de pouso ligado a 5 km e detector
+  de proximidade ligado por padrão; filtro padrão de 25 km e 24 h; tela de abertura de 5 s; verificação de versão
+  nova a cada abertura do app; toque no cartão de altitude alterna **altitude × altura** acima do solo (elevação do
+  pouso previsto; sem previsão, a altitude do celular); velocidade horizontal em km/h, m/s ou nós nas
+  Configurações; temperatura em °C e °F ao mesmo tempo.
 - **v1.12.0** — Campo de pouso: não funcionava porque mostrava "—" quando a sonda não estava caindo ou estava sem
   sinal há mais de 10 min; agora mostra quanto falta enquanto cai e o horário estimado do pouso quando já caiu
   (previsão, senão altitude / velocidade de descida a partir do último pacote). Local do pouso com rua, bairro e

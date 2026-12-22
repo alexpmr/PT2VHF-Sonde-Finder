@@ -21,6 +21,10 @@ object Format {
     fun tempText(c: Double, fahrenheit: Boolean, l: Locale = Locale.getDefault()): String = if (c.isNaN()) "—"
         else String.format(l, if (fahrenheit) "%.1f °F" else "%.1f °C", Units.temp(c, fahrenheit)).replace("-", "−")
 
+    fun speedText(ms: Double, unit: Int, l: Locale = Locale.getDefault()): String = if (ms.isNaN()) "—"
+        else String.format(l, when (unit) { Units.MS -> "%.1f m/s"; Units.KN -> "%.0f kn"; else -> "%.0f km/h" },
+            Units.speed(ms, unit))
+
     /** hPa; very small values (stratosphere) keep two decimals. */
     fun pressText(h: Double, l: Locale = Locale.getDefault()): String = if (h.isNaN() || h <= 0) "—"
         else String.format(l, if (h < 10) "%.2f hPa" else "%.1f hPa", h)

@@ -200,4 +200,9 @@
     <string name="invite_msg">O Sonde Finder está em teste fechado no Google Play e precisa de testadores para ser liberado. Cadastre-se no site, desinstale este APK e instale o app pelo Google Play (os dois são assinados de forma diferente e não instalam um por cima do outro).</string>
     <string name="invite_join">Tornar-se testador</string>
     <string name="invite_never">Não mostrar de novo</string>
+    <string name="height">Altura</string>
+    <string name="height_toast">Altura acima do solo no pouso previsto (sem previsão: acima da sua altitude). Toque de novo para a altitude.</string>
+    <string name="altitude_toast">Altitude acima do nível do mar. Toque de novo para a altura acima do solo.</string>
+    <string name="units_speed_label">VELOCIDADE HORIZONTAL</string>
+    <string name="unit_kn">Nós (kn)</string>
 </resources>

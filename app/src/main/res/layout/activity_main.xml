@@ -446,7 +446,7 @@
                     android:orientation="horizontal">
 
                     <LinearLayout style="@style/StatCard">
-                        <TextView style="@style/Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/altitude" />
+                        <TextView android:id="@+id/vAltLabel" style="@style/Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/altitude" />
                         <TextView android:id="@+id/vAlt" style="@style/Value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" />
                     </LinearLayout>
 
@@ -786,7 +786,7 @@
                 android:orientation="horizontal">
 
                 <LinearLayout style="@style/StatCard">
-                    <TextView style="@style/Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/altitude" />
+                    <TextView android:id="@+id/cAltLabel" style="@style/Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/altitude" />
                     <TextView android:id="@+id/cAlt" style="@style/Value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:textSize="15sp" />
                     <TextView android:id="@+id/cVv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:textColor="@color/accent_soft" android:textSize="11sp" />
                 </LinearLayout>

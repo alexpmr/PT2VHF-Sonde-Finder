@@ -69,6 +69,8 @@ class MainActivity : Activity(), LocationListener {
     private var alarmKm = 0
     private var altFeet = false   // Settings: altitude in feet instead of metres
     private var tempF = false     // Settings: temperature in °F instead of °C
+    private var speedUnit = Units.KMH // Settings: horizontal speed in km/h, m/s or knots
+    private var showHeight = false    // altitude cards show the height above the ground (tap to switch)
 
     private var me: Location? = null
     private var sonde: Sonde? = null
@@ -129,6 +131,8 @@ class MainActivity : Activity(), LocationListener {
             detectorWanted = it.getBoolean("detectorOn", true)
             altFeet = it.getBoolean("altFeet", false)
             tempF = it.getBoolean("tempF", false)
+            speedUnit = it.getInt("speedUnit", Units.KMH).coerceIn(Units.KMH, Units.KN)
+            showHeight = it.getBoolean("showHeight", false)
         }
         setupMap(savedInstanceState)
         if (mapHeadingUp) ui.postDelayed({ setMapHeadingUp(true, false) }, 1000)
@@ -156,6 +160,7 @@ class MainActivity : Activity(), LocationListener {
         findViewById<View>(R.id.btnOrient).setOnClickListener { setMapHeadingUp(!mapHeadingUp, true) }
         findViewById<View>(R.id.btnAbout).setOnClickListener { Dialogs.about(this) }
         findViewById<View>(R.id.btnSettings).setOnClickListener { showSettings() }
+        for (id in listOf(R.id.vAlt, R.id.cAlt)) (findViewById<View>(id).parent as View).setOnClickListener { toggleHeight() }
         findViewById<View>(R.id.sheetHandle).setOnClickListener { setSheetCollapsed(!sheetCollapsed) }
         setSheetCollapsed(getSharedPreferences("cfg", MODE_PRIVATE).getBoolean("sheetCollapsed", false))
         showTitle()
@@ -486,7 +491,23 @@ class MainActivity : Activity(), LocationListener {
     // values as text: Format does the work, here only the units chosen in Settings
     private fun cardinal(d: Double) = Format.cardinal(this, d)
     private fun fmtAlt(a: Double) = Format.altText(a, altFeet)
-    private fun fmtTemp(c: Double) = Format.tempText(c, tempF)
+    /** Temperature in the unit chosen in Settings, then the other unit in small type. */
+    private fun fmtTemp(c: Double): CharSequence {
+        if (c.isNaN()) return "—"
+        val main = Format.tempText(c, tempF)
+        return android.text.SpannableString(main + "  " + Format.tempText(c, !tempF)).apply {
+            setSpan(android.text.style.RelativeSizeSpan(0.6f), main.length, length, 0)
+            setSpan(android.text.style.ForegroundColorSpan(MUTED), main.length, length, 0)
+        }
+    }
+
+    /** Altitude cards: a tap switches between altitude (sea level) and height above the ground. */
+    private fun toggleHeight() {
+        showHeight = !showHeight
+        getSharedPreferences("cfg", MODE_PRIVATE).edit().putBoolean("showHeight", showHeight).apply()
+        Toast.makeText(this, if (showHeight) R.string.height_toast else R.string.altitude_toast, Toast.LENGTH_LONG).show()
+        render()
+    }
     private fun fmtPress(h: Double) = Format.pressText(h)
     private fun fmtDist(m: Double) = Format.distParts(m)
     private fun fmtClock(ms: Long) = Format.clock(ms)
@@ -559,6 +580,7 @@ class MainActivity : Activity(), LocationListener {
     private fun render() {
         txt(R.id.btnFilter, "$radiusKm km · ${windowLabel(windowH)}" + if (alarmKm > 0) " · 🔔 $alarmKm km" else "")
         txt(R.id.modeLabel, getString(if (manualSerial != null) R.string.mode_manual else R.string.mode_auto))
+        for (id in listOf(R.id.vAltLabel, R.id.cAltLabel)) txt(id, getString(if (showHeight) R.string.height else R.string.altitude))
         findViewById<View>(R.id.btnAuto).visibility = if (manualSerial != null) View.VISIBLE else View.GONE
         val s = sonde
         if (s == null) {
@@ -621,14 +643,15 @@ class MainActivity : Activity(), LocationListener {
             text = warns.joinToString("\n")
             visibility = if (warns.isEmpty() || (id == R.id.warn && sheetCollapsed)) View.GONE else View.VISIBLE
         }
-        txt(R.id.vAlt, fmtAlt(s.alt))
+        val altShown = fmtAlt(if (!showHeight) s.alt
+            else FlightLogic.height(s.alt, pred?.landing?.alt, me?.takeIf { it.hasAltitude() }?.altitude))
+        txt(R.id.vAlt, altShown); txt(R.id.cAlt, altShown)
         txt(R.id.vVv, if (s.velV.isNaN()) "—" else String.format(BR, "%+.1f m/s", s.velV).replace("-", "−"))
         findViewById<TextView>(R.id.vVv).setTextColor(if (!s.velV.isNaN() && s.velV < 0) Color.parseColor("#FFB07A") else WHITE)
-        txt(R.id.vVh, if (s.velH.isNaN()) "—" else String.format(BR, "%.0f km/h", s.velH * 3.6))
+        txt(R.id.vVh, Format.speedText(s.velH, speedUnit))
         txt(R.id.vHead, if (s.heading.isNaN()) "—" else String.format(BR, "%.0f° %s", s.heading, cardinal(s.heading)))
         txt(R.id.vFreq, if (s.freq.isNaN()) "—" else String.format(BR, "%.3f", s.freq))
         txt(R.id.coords, String.format(Locale.US, "%.5f, %.5f", s.lat, s.lon))
-        txt(R.id.cAlt, fmtAlt(s.alt))
         txt(R.id.vTemp, fmtTemp(s.temp)); txt(R.id.vPress, fmtPress(s.pressure))
         compass.phase = if (recoveries[s.serial]?.recovered == true) Phase.NONE
             else FlightLogic.phase(s.velV, System.currentTimeMillis() - s.timeMs)
@@ -754,14 +777,14 @@ class MainActivity : Activity(), LocationListener {
         getSharedPreferences("cfg", MODE_PRIVATE).edit().putBoolean("sheetCollapsed", on).apply()
     }
 
-    /** Settings: units (altitude m/ft, temperature °C/°F), map type and the landing alarm. */
+    /** Settings: units (altitude m/ft, temperature °C/°F, horizontal speed), map type and the landing alarm. */
     private fun showSettings() = Dialogs.settings(this,
-        Dialogs.Settings(altFeet, tempF, mapStyle, alarmKm)) { s ->
-        altFeet = s.feet; tempF = s.fahrenheit
+        Dialogs.Settings(altFeet, tempF, mapStyle, alarmKm, speedUnit)) { s ->
+        altFeet = s.feet; tempF = s.fahrenheit; speedUnit = s.speedUnit
         if (s.mapStyle != mapStyle) { map.setStyleName(s.mapStyle); saveMapSettings(s.mapStyle) }
         if (s.alarmKm != alarmKm) { alarmKm = s.alarmKm; alarm.reset() }
         getSharedPreferences("cfg", MODE_PRIVATE).edit().putBoolean("altFeet", s.feet)
-            .putBoolean("tempF", s.fahrenheit).putInt("alarmKm", s.alarmKm).apply()
+            .putBoolean("tempF", s.fahrenheit).putInt("alarmKm", s.alarmKm).putInt("speedUnit", s.speedUnit).apply()
         render()
     }
 

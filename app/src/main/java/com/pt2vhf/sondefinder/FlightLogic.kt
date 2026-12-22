@@ -10,6 +10,15 @@ enum class Phase { UP, DOWN, NONE }
 
 /** Pure flight logic (no Android types), covered by unit tests. */
 object FlightLogic {
+    /**
+     * Height above the ground: altitude minus the ground elevation at the predicted landing, or minus
+     * the user's own altitude when there is no prediction. NaN when neither reference is known.
+     */
+    fun height(alt: Double, landingGround: Double?, userAlt: Double?): Double {
+        val ground = landingGround?.takeIf { !it.isNaN() } ?: userAlt?.takeIf { !it.isNaN() } ?: return Double.NaN
+        return alt - ground
+    }
+
     /** A sonde not heard for this long is no longer drawn as flying. */
     const val LIVE_MS = 10 * 60_000L
 

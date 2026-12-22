@@ -199,4 +199,9 @@
     <string name="invite_msg">Sonde Finder ist im geschlossenen Test bei Google Play und braucht Tester für die Veröffentlichung. Melde dich auf der Website an, deinstalliere diese APK und installiere die App über Google Play (beide sind unterschiedlich signiert und lassen sich nicht übereinander installieren).</string>
     <string name="invite_join">Tester werden</string>
     <string name="invite_never">Nicht mehr anzeigen</string>
+    <string name="height">Höhe ü. Grund</string>
+    <string name="height_toast">Höhe über dem Boden am vorhergesagten Landepunkt (ohne Vorhersage: über deiner eigenen Höhe). Erneut tippen für die Höhe über dem Meer.</string>
+    <string name="altitude_toast">Höhe über dem Meeresspiegel. Erneut tippen für die Höhe über dem Boden.</string>
+    <string name="units_speed_label">HORIZONTALGESCHWINDIGKEIT</string>
+    <string name="unit_kn">Knoten (kn)</string>
 </resources>

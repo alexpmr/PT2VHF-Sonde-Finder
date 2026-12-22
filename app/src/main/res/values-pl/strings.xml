@@ -201,4 +201,9 @@
     <string name="invite_msg">Sonde Finder jest w zamkniętym teście w Google Play i potrzebuje testerów do publikacji. Zapisz się na stronie, odinstaluj ten APK i zainstaluj aplikację z Google Play (są inaczej podpisane i nie instalują się jedna na drugiej).</string>
     <string name="invite_join">Zostań testerem</string>
     <string name="invite_never">Nie pokazuj więcej</string>
+    <string name="height">Nad ziemią</string>
+    <string name="height_toast">Wysokość nad ziemią w przewidywanym miejscu lądowania (bez prognozy: nad Twoją wysokością). Dotknij ponownie, aby zobaczyć wysokość n.p.m.</string>
+    <string name="altitude_toast">Wysokość nad poziomem morza. Dotknij ponownie, aby zobaczyć wysokość nad ziemią.</string>
+    <string name="units_speed_label">PRĘDKOŚĆ POZIOMA</string>
+    <string name="unit_kn">Węzły (kn)</string>
 </resources>

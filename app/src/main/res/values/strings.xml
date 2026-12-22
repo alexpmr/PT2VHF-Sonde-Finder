@@ -202,4 +202,9 @@
     <string name="invite_msg">Sonde Finder is in a closed test on Google Play and needs testers to be released. Sign up on the site, uninstall this APK and install the app from Google Play (they are signed differently and do not install over each other).</string>
     <string name="invite_join">Become a tester</string>
     <string name="invite_never">Don\'t show again</string>
+    <string name="height">Height</string>
+    <string name="height_toast">Height above the ground at the predicted landing (without a prediction: above your own altitude). Tap again for altitude.</string>
+    <string name="altitude_toast">Altitude above sea level. Tap again for height above the ground.</string>
+    <string name="units_speed_label">HORIZONTAL SPEED</string>
+    <string name="unit_kn">Knots (kn)</string>
 </resources>

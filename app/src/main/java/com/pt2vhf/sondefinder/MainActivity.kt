@@ -39,8 +39,8 @@ class MainActivity : Activity(), LocationListener {
     companion object {
         /** Serial of the sonde to select when the screen opens from an alarm. */
         const val EXTRA_SERIAL = "serial"
-        const val MAX_RADIUS_KM = 25
-        const val DEFAULT_RADIUS_KM = 25  // filter until the user changes it: widest radius...
+        const val MAX_RADIUS_KM = RadiusScale.MAX_KM
+        const val DEFAULT_RADIUS_KM = RadiusScale.DEFAULT_KM  // filter until the user changes it...
         const val DEFAULT_WINDOW_H = 24   // ...and the last 24 h (must be one of WINDOWS_H)
         val WINDOWS_H = intArrayOf(1, 3, 6, 12, 24, 48, 168, 360, 720, 2160, 4320, 8760)
         const val DETAIL_MS = 30_000L     // track / prediction refresh

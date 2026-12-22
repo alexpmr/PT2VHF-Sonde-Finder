@@ -163,7 +163,7 @@ object Dialogs {
             .show()
     }
 
-    /** Filter: radius (1–25 km), time window and whether recovered sondes are hidden. */
+    /** Filter: radius (the stops of [RadiusScale]), time window and whether recovered sondes are hidden. */
     fun filter(a: Activity, radiusKm: Int, windowH: Int, hideRecovered: Boolean,
                onApply: (radiusKm: Int, windowH: Int, hideRecovered: Boolean) -> Unit) {
         val d = a.resources.displayMetrics.density
@@ -181,14 +181,14 @@ object Dialogs {
         }
         fill()
         box.addView(label(a, a.getString(R.string.radius_label)))
-        // radius: slider 1–25 km
+        // radius: one slider position per stop of RadiusScale
         val rValue = TextView(a).apply {
             setTextColor(MainActivity.WHITE); textSize = 14f; text = "$r km"; minWidth = (56 * d).toInt(); gravity = Gravity.END
         }
         val rSeek = SeekBar(a).apply {
-            max = MainActivity.MAX_RADIUS_KM - 1; progress = r - 1
+            max = RadiusScale.KM.lastIndex; progress = RadiusScale.position(r)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) { r = p + 1; rValue.text = "$r km" }
+                override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) { r = RadiusScale.km(p); rValue.text = "$r km" }
                 override fun onStartTrackingTouch(sb: SeekBar?) {}
                 override fun onStopTrackingTouch(sb: SeekBar?) {}
             })

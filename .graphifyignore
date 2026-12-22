@@ -1,0 +1,8 @@
+# graphify: map only the Sonde Finder app, not the agent/Reversa tooling
+.agents/
+.claude/
+.reversa/
+_reversa_*/
+graphify-out/
+CLAUDE.md
+*.png

@@ -10,20 +10,24 @@ uma bússola com agulha estilo ADF aponta para a escolhida, com a distância emb
 
 - **Mapa** (MapLibre + OpenFreeMap/OpenStreetMap, tema escuro, ou **satélite** Esri World Imagery com nomes de lugares; nomes sempre de pé ao girar) com todas as sondas do filtro, sua posição, a trajetória e o pouso previsto da sonda selecionada.
 - **Fase do voo no mapa**: balão enquanto a sonda sobe, paraquedas enquanto desce (ponto quando parada ou sem sinal há mais de 10 min).
-- **Configurações** (⚙ no topo): altitude em metros ou pés, temperatura em °C ou °F, tipo de mapa (inclusive satélite) e o alarme de pouso. Nome e versão no topo ("PT2VHF Sonde Finder 1.11.0").
-- **Temperatura e pressão** do último pacote da sonda selecionada, no card do mapa ("—" quando a sonda não envia o dado).
+- **Configurações** (⚙ no topo): altitude em metros ou pés, temperatura em °C ou °F, velocidade horizontal em km/h, m/s ou nós, tipo de mapa (inclusive satélite) e o alarme de pouso. Nome e versão no topo ("PT2VHF Sonde Finder 1.13.2").
+- **Altitude × altura**: toque no cartão de altitude (mapa ou bússola) para alternar entre a altitude acima do nível do mar e a altura acima do solo (elevação do pouso previsto; sem previsão, a altitude do celular).
+- **Temperatura e pressão** do último pacote da sonda selecionada, no card do mapa ("—" quando a sonda não envia o dado); a temperatura aparece na unidade escolhida e, em letra menor, na outra.
 - **Pouso**: enquanto a sonda cai, quanto falta ("~12 min"); depois de cair, o horário estimado do pouso ("~14:32"). **Local do pouso** com rua, bairro e cidade (Geocoder do Android; Nominatim/OpenStreetMap como reserva).
 - **Card do mapa recolhível**: toque na alça do card para ver mais mapa.
 - **Bússola**: grande, com o ícone de balão (subindo) ou paraquedas (descendo) no centro e o endereço do alvo embaixo da distância.
-- **Filtro** de raio (10–500 km) e janela de tempo (1 h a 1 ano), salvo no aparelho.
+- **Filtro** de raio (1–25 km) e janela de tempo (1 h a 1 ano), salvo no aparelho; padrão de 25 km e 24 h.
 - **Seleção** automática (a que transmitiu mais recentemente) ou manual (toque no mapa ou pela lista).
 - **Bússola** com agulha ADF apontando para a última posição recebida ou para o pouso previsto; rumo, "vire X°", elevação para a antena e tempo até o pouso.
 - **Idade do dado**: "há X s/min/d" com cor (verde < 30 s, âmbar < 2 min, vermelho acima).
 - **Resgates**: relatos do SondeHub (`/recovered`) marcam sondas já recuperadas (verde) ou não achadas; opção de escondê-las.
 - **Aviso** quando o último pacote foi recebido muito acima do solo (a sonda pode ter caído adiante, no rumo indicado).
-- **Detector de proximidade**: bipe e vibração cada vez mais rápidos a partir de 3 km; som diferente abaixo de 50 m.
-- **Alarme de pouso** (Configurações › Alarme de pouso: 2, 5, 10, 20 ou 50 km): som e vibração quando o pouso previsto de uma sonda no ar, a até 400 km, ficar a essa distância de você. Verifica a cada minuto, com o app aberto.
-- Copiar coordenadas e abrir no app de navegação.
+- **Detector de proximidade**: bipe e vibração cada vez mais rápidos a partir de 5 km; som diferente abaixo de 50 m. Ligado por padrão; o app lembra se você desligar.
+- **Alarme de pouso** (Configurações › Alarme de pouso: 2, 5, 10, 20 ou 50 km): som e vibração quando o pouso previsto de uma sonda no ar, a até 400 km, ficar a essa distância de você. Ligado a 5 km por padrão. Verifica a cada minuto, com o app aberto.
+- **Ir até o pouso**: abre o app de navegação (Google Maps, Waze...) no pouso previsto ou, sem previsão, na última posição.
+- **Compartilhar sonda**: envia por WhatsApp e outros apps a última posição, o pouso previsto, o endereço e o link do SondeHub; também copia as coordenadas.
+- **Rumo**: em movimento usa o rumo do GPS (padrão); parado, a bússola do celular.
+- **APK do site**: convida para o teste fechado do Google Play (cadastro no site, desinstalar o APK e instalar pela loja).
 - **Idiomas**: inglês (padrão para idiomas sem tradução), português, espanhol, alemão, francês, italiano e polonês. No Android 13+ dá para escolher o idioma só do app em Configurações › Apps.
 
 ## Dados (SondeHub v2)

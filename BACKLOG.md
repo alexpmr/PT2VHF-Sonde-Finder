@@ -8,6 +8,10 @@ Itens relatados em testes. Registrar aqui; implementar quando o mantenedor pedir
   notificação fixa "alarme ativo") e retirado na 1.13.1, porque o Google Play só aceita esse tipo de serviço com uma
   declaração na Play Console que inclui um vídeo mostrando o uso. Depende do mantenedor gravar o vídeo e preencher a
   declaração; o código retirado está no commit `077834a`. Até lá o alarme funciona com o app aberto.
+- **Raio de busca até 100 km, padrão 100 km** (22/12/2026): aumentar o ajuste de distância do Filtro de 25 para
+  100 km e passar o padrão para 100 km. Hoje o limite e o padrão são 25 km (`MAX_RADIUS_KM` e `DEFAULT_RADIUS_KM`
+  em `MainActivity.kt`; controle deslizante em `Dialogs.filter`). A decidir na implementação: quem já tem 25 km
+  gravado continua em 25 km ou passa para 100 km.
 
 ## Resolvido
 

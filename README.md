@@ -10,13 +10,13 @@ uma bússola com agulha estilo ADF aponta para a escolhida, com a distância emb
 
 - **Mapa** (MapLibre + OpenFreeMap/OpenStreetMap, tema escuro, ou **satélite** Esri World Imagery com nomes de lugares; nomes sempre de pé ao girar) com todas as sondas do filtro, sua posição, a trajetória e o pouso previsto da sonda selecionada.
 - **Fase do voo no mapa**: balão enquanto a sonda sobe, paraquedas enquanto desce (ponto quando parada ou sem sinal há mais de 10 min).
-- **Configurações** (⚙ no topo): altitude em metros ou pés, temperatura em °C ou °F, velocidade horizontal em km/h, m/s ou nós, tipo de mapa (inclusive satélite) e o alarme de pouso. Nome e versão no topo ("PT2VHF Sonde Finder 1.13.2").
+- **Configurações** (⚙ no topo): altitude em metros ou pés, temperatura em °C ou °F, velocidade horizontal em km/h, m/s ou nós, tipo de mapa (inclusive satélite) e o alarme de pouso. Nome e versão no topo ("PT2VHF Sonde Finder 1.13.3").
 - **Altitude × altura**: toque no cartão de altitude (mapa ou bússola) para alternar entre a altitude acima do nível do mar e a altura acima do solo (elevação do pouso previsto; sem previsão, a altitude do celular).
 - **Temperatura e pressão** do último pacote da sonda selecionada, no card do mapa ("—" quando a sonda não envia o dado); a temperatura aparece na unidade escolhida e, em letra menor, na outra.
 - **Pouso**: enquanto a sonda cai, quanto falta ("~12 min"); depois de cair, o horário estimado do pouso ("~14:32"). **Local do pouso** com rua, bairro e cidade (Geocoder do Android; Nominatim/OpenStreetMap como reserva).
 - **Card do mapa recolhível**: toque na alça do card para ver mais mapa.
 - **Bússola**: grande, com o ícone de balão (subindo) ou paraquedas (descendo) no centro e o endereço do alvo embaixo da distância.
-- **Filtro** de raio (1–25 km) e janela de tempo (1 h a 1 ano), salvo no aparelho; padrão de 25 km e 24 h.
+- **Filtro** de raio (1–200 km) e janela de tempo (1 h a 1 ano), salvo no aparelho; padrão de 100 km e 24 h.
 - **Seleção** automática (a que transmitiu mais recentemente) ou manual (toque no mapa ou pela lista).
 - **Bússola** com agulha ADF apontando para a última posição recebida ou para o pouso previsto; rumo, "vire X°", elevação para a antena e tempo até o pouso.
 - **Idade do dado**: "há X s/min/d" com cor (verde < 30 s, âmbar < 2 min, vermelho acima).

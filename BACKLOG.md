@@ -8,13 +8,13 @@ Itens relatados em testes. Registrar aqui; implementar quando o mantenedor pedir
   notificação fixa "alarme ativo") e retirado na 1.13.1, porque o Google Play só aceita esse tipo de serviço com uma
   declaração na Play Console que inclui um vídeo mostrando o uso. Depende do mantenedor gravar o vídeo e preencher a
   declaração; o código retirado está no commit `077834a`. Até lá o alarme funciona com o app aberto.
-- **Raio de busca até 200 km, padrão 100 km** (22/12/2026): aumentar o ajuste de distância do Filtro de 25 para
-  200 km (o pedido começou em 100 km e subiu para 200 km no mesmo dia) e passar o padrão para 100 km. Hoje o
-  limite e o padrão são 25 km (`MAX_RADIUS_KM` e `DEFAULT_RADIUS_KM` em `MainActivity.kt`; controle deslizante em
-  `Dialogs.filter`). A decidir na implementação: quem já tem 25 km gravado continua em 25 km ou passa para 100 km.
 
 ## Resolvido
 
+- **v1.13.3** — Raio de busca do Filtro de 1 a 200 km, com padrão de 100 km (pedido em 22/12/2026; antes o
+  limite e o padrão eram 25 km). O controle deslizante para de 1 em 1 km até 25 km, de 5 em 5 até 100 km e de
+  10 em 10 até 200 km (`RadiusScale`, com testes). Quem já tinha um raio gravado continua com ele; o padrão novo
+  vale para quem nunca aplicou o Filtro.
 - **v1.13.2** — Pedidos do backlog: rumo pelo GPS em movimento por padrão (parado, continua a bússola do celular);
   botão **Ir até o pouso**, que abre o app de navegação (Google Maps, Waze...) no pouso previsto ou na última
   posição; **Compartilhar sonda** (última posição, pouso previsto, endereço e link do SondeHub); aviso no APK do site

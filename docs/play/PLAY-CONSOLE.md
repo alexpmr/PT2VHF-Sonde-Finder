@@ -25,7 +25,7 @@ Find and recover radiosondes near you, even the ones that landed months ago.
 O PT2VHF Sonde Finder ajuda radioamadores e caçadores de sondas a encontrar e resgatar radiossondas meteorológicas.
 
 • Mapa com as sondas em voo e as que já caíram perto de você, de horas a um ano atrás, com dados abertos do SondeHub.
-• Raio de busca ajustável (1 a 25 km) e janela de tempo; lista por distância ou por idade.
+• Raio de busca ajustável (1 a 200 km) e janela de tempo; lista por distância ou por idade.
 • Sondas já recuperadas marcadas, com os relatos de resgate do SondeHub.
 • Bússola com agulha estilo ADF apontando para a última posição recebida ou para o pouso previsto, com distância, rumo e elevação para a antena.
 • Detector de proximidade: bipes e vibração cada vez mais rápidos ao se aproximar, como um detector de metais.
@@ -39,7 +39,7 @@ Dados das sondas: SondeHub (sondehub.org). Mapa: © colaboradores do OpenStreetM
 PT2VHF Sonde Finder helps radio amateurs and sonde hunters find and recover weather radiosondes.
 
 • Map of the sondes in flight and the ones that landed near you, from hours to a year ago, using SondeHub open data.
-• Adjustable search radius (1 to 25 km) and time window; list by distance or by age.
+• Adjustable search radius (1 to 200 km) and time window; list by distance or by age.
 • Already recovered sondes marked, from SondeHub recovery reports.
 • ADF-style compass needle pointing to the last received position or to the predicted landing, with distance, bearing and elevation for the antenna.
 • Proximity detector: beeps and vibration that speed up as you get closer, like a metal detector.

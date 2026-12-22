@@ -4,11 +4,14 @@ import kotlin.math.abs
 
 /** Search radius of the filter: limits and the values the slider stops at (pure, unit tested). */
 object RadiusScale {
-    const val MAX_KM = 25
-    const val DEFAULT_KM = 25
+    const val MAX_KM = 200
+    const val DEFAULT_KM = 100
 
-    /** Slider stops, in km. */
-    val KM: IntArray = (1..MAX_KM).toList().toIntArray()
+    /**
+     * Slider stops, in km: every km up to 25 (the whole range before 1.13.3, so no saved value is
+     * lost), then every 5 km up to 100 and every 10 km up to [MAX_KM].
+     */
+    val KM: IntArray = ((1..25) + (30..100 step 5) + (110..MAX_KM step 10)).toIntArray()
 
     /** Radius at a slider position (clamped to the ends). */
     fun km(position: Int): Int = KM[position.coerceIn(0, KM.lastIndex)]

@@ -448,6 +448,7 @@
                     <LinearLayout style="@style/StatCard">
                         <TextView android:id="@+id/vAltLabel" style="@style/Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/altitude" />
                         <TextView android:id="@+id/vAlt" style="@style/Value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" />
+                        <TextView android:id="@+id/vAltMax" style="@style/Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:visibility="gone" />
                     </LinearLayout>
 
                     <LinearLayout style="@style/StatCard" android:layout_marginStart="8dp">
@@ -458,6 +459,7 @@
                     <LinearLayout style="@style/StatCard" android:layout_marginStart="8dp">
                         <TextView style="@style/Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/vel_horizontal" />
                         <TextView android:id="@+id/vVh" style="@style/Value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" />
+                        <TextView android:id="@+id/vVhMax" style="@style/Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -512,6 +514,7 @@
                     <LinearLayout style="@style/StatCard">
                         <TextView style="@style/Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/temperature" />
                         <TextView android:id="@+id/vTemp" style="@style/Value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" />
+                        <TextView android:id="@+id/vTempMin" style="@style/Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:visibility="gone" />
                     </LinearLayout>
 
                     <LinearLayout style="@style/StatCard" android:layout_marginStart="8dp">

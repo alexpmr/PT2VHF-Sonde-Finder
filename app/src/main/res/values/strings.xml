@@ -206,5 +206,8 @@
     <string name="height_toast">Height above the ground at the predicted landing (without a prediction: above your own altitude). Tap again for altitude.</string>
     <string name="altitude_toast">Altitude above sea level. Tap again for height above the ground.</string>
     <string name="units_speed_label">HORIZONTAL SPEED</string>
+    <string name="units_vspeed_label">VERTICAL SPEED</string>
+    <string name="peak_max">max %1$s</string>
+    <string name="peak_min">min %1$s</string>
     <string name="unit_kn">Knots (kn)</string>
 </resources>

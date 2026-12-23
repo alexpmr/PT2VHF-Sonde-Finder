@@ -9,6 +9,7 @@ on:
       radius: { description: 'Filter radius, km', default: '25' }
       window: { description: 'Filter window, hours (one of the app choices)', default: '720' }
       wait: { description: 'Extra seconds before the first screenshot', default: '0' }
+      units: { description: 'imperial = feet, °F and knots (checks the unit settings); empty = app defaults', default: '' }
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -32,6 +33,7 @@ jobs:
           RADIUS: ${{ inputs.radius }}
           WINDOW: ${{ inputs.window }}
           WAIT: ${{ inputs.wait }}
+          UNITS: ${{ inputs.units }}
         with:
           api-level: 34
           target: google_apis

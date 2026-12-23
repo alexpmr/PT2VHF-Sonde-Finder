@@ -8,12 +8,15 @@ Itens relatados em testes. Registrar aqui; implementar quando o mantenedor pedir
   notificação fixa "alarme ativo") e retirado na 1.13.1, porque o Google Play só aceita esse tipo de serviço com uma
   declaração na Play Console que inclui um vídeo mostrando o uso. Depende do mantenedor gravar o vídeo e preencher a
   declaração; o código retirado está no commit `077834a`. Até lá o alarme funciona com o app aberto.
-- **Altitude e velocidade: valor atual e máximos do voo** (22/12/2026): nos cartões de altitude e de
-  velocidade, mostrar o valor atual e também o máximo que a sonda atingiu durante o voo.
 
 ## Resolvido
 
-- **v1.13.4** — Pouso previsto não aparecia mais (relatado em 22/12/2026): o SondeHub passou a responder 403 a
+- **v1.13.5** — Altitude e velocidade com o valor atual e o máximo do voo (pedido em 22/12/2026), e ajustes de
+  unidade relatados em 23/12/2026: abaixo da altitude e da velocidade horizontal aparece o máximo do voo, e abaixo
+  da temperatura a mínima, na unidade escolhida em Configurações (`FlightLogic.peaks`, a partir da trilha; sem
+  trilha a linha não aparece). O cartão de temperatura não repete mais o valor na outra unidade (era lido como
+  "mínima em °F"). Velocidade vertical em m/s ou nós, escolhida em Configurações (`Format.vSpeedText`).
+- **v1.13.4** (não publicada: saiu junto com a 1.13.5) — Pouso previsto não aparecia mais (relatado em 22/12/2026): o SondeHub passou a responder 403 a
   `GET /predictions` para aplicativos de terceiros. A previsão passa a vir pelo canal ao vivo do SondeHub (MQTT
   sobre WebSocket, um tópico por sonda: a da tela e as que o alarme de pouso acompanha; `PredictionFeed` e `Mqtt`,
   com testes). Voo encerrado: último pouso previsto do resumo do voo, pedido uma vez por sonda. O alarme de pouso

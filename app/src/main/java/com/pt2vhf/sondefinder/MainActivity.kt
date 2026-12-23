@@ -71,6 +71,7 @@ class MainActivity : Activity(), LocationListener {
     private var altFeet = false   // Settings: altitude in feet instead of metres
     private var tempF = false     // Settings: temperature in °F instead of °C
     private var speedUnit = Units.KMH // Settings: horizontal speed in km/h, m/s or knots
+    private var vSpeedUnit = Units.MS // Settings: vertical speed in m/s or knots
     private var showHeight = false    // altitude cards show the height above the ground (tap to switch)
 
     private var me: Location? = null
@@ -138,6 +139,7 @@ class MainActivity : Activity(), LocationListener {
             altFeet = it.getBoolean("altFeet", false)
             tempF = it.getBoolean("tempF", false)
             speedUnit = it.getInt("speedUnit", Units.KMH).coerceIn(Units.KMH, Units.KN)
+            vSpeedUnit = if (it.getInt("vSpeedUnit", Units.MS) == Units.KN) Units.KN else Units.MS
             showHeight = it.getBoolean("showHeight", false)
         }
         setupMap(savedInstanceState)
@@ -507,14 +509,12 @@ class MainActivity : Activity(), LocationListener {
     // values as text: Format does the work, here only the units chosen in Settings
     private fun cardinal(d: Double) = Format.cardinal(this, d)
     private fun fmtAlt(a: Double) = Format.altText(a, altFeet)
-    /** Temperature in the unit chosen in Settings, then the other unit in small type. */
-    private fun fmtTemp(c: Double): CharSequence {
-        if (c.isNaN()) return "—"
-        val main = Format.tempText(c, tempF)
-        return android.text.SpannableString(main + "  " + Format.tempText(c, !tempF)).apply {
-            setSpan(android.text.style.RelativeSizeSpan(0.6f), main.length, length, 0)
-            setSpan(android.text.style.ForegroundColorSpan(MUTED), main.length, length, 0)
-        }
+    private fun fmtTemp(c: Double) = Format.tempText(c, tempF)
+    /** Small line under a value: the highest or the lowest of the flight ([label]); hidden when not known. */
+    private fun peakLine(id: Int, label: Int, v: Double, text: (Double) -> String) {
+        val t = findViewById<TextView>(id)
+        t.visibility = if (v.isNaN()) View.GONE else View.VISIBLE
+        if (!v.isNaN()) t.text = getString(label, text(v))
     }
 
     /** Altitude cards: a tap switches between altitude (sea level) and height above the ground. */
@@ -613,6 +613,7 @@ class MainActivity : Activity(), LocationListener {
                 R.id.cAlt, R.id.cElev, R.id.cEta, R.id.chipDist, R.id.cDist, R.id.vTemp, R.id.vPress, R.id.vPlace)) txt(id, "—")
             txt(R.id.cPlace, ""); compass.phase = Phase.NONE
             txt(R.id.via, ""); txt(R.id.cVv, "")
+            for (id in listOf(R.id.vAltMax, R.id.vVhMax, R.id.vTempMin)) findViewById<View>(id).visibility = View.GONE
             findViewById<View>(R.id.warn).visibility = View.GONE
             findViewById<View>(R.id.cWarn).visibility = View.GONE
             txt(R.id.chipBearing, getString(if (me == null) R.string.waiting_gps_lc else R.string.no_sonde))
@@ -659,20 +660,27 @@ class MainActivity : Activity(), LocationListener {
             text = warns.joinToString("\n")
             visibility = if (warns.isEmpty() || (id == R.id.warn && sheetCollapsed)) View.GONE else View.VISIBLE
         }
-        val altShown = fmtAlt(if (!showHeight) s.alt
-            else FlightLogic.height(s.alt, pred?.landing?.alt, me?.takeIf { it.hasAltitude() }?.altitude))
+        // altitude as the tap on the card chose it: above sea level, or above the ground
+        fun altAs(a: Double) = if (!showHeight) a
+            else FlightLogic.height(a, pred?.landing?.alt, me?.takeIf { it.hasAltitude() }?.altitude)
+        val peak = FlightLogic.peaks(track, s)
+        val altShown = fmtAlt(altAs(s.alt))
         txt(R.id.vAlt, altShown); txt(R.id.cAlt, altShown)
-        txt(R.id.vVv, if (s.velV.isNaN()) "—" else String.format(BR, "%+.1f m/s", s.velV).replace("-", "−"))
+        peakLine(R.id.vAltMax, R.string.peak_max, altAs(peak.maxAlt)) { fmtAlt(it) }
+        txt(R.id.vVv, Format.vSpeedText(s.velV, vSpeedUnit))
         findViewById<TextView>(R.id.vVv).setTextColor(if (!s.velV.isNaN() && s.velV < 0) Color.parseColor("#FFB07A") else WHITE)
         txt(R.id.vVh, Format.speedText(s.velH, speedUnit))
+        peakLine(R.id.vVhMax, R.string.peak_max, peak.maxVelH) { Format.speedText(it, speedUnit) }
         txt(R.id.vHead, if (s.heading.isNaN()) "—" else String.format(BR, "%.0f° %s", s.heading, cardinal(s.heading)))
         txt(R.id.vFreq, if (s.freq.isNaN()) "—" else String.format(BR, "%.3f", s.freq))
         txt(R.id.coords, String.format(Locale.US, "%.5f, %.5f", s.lat, s.lon))
         txt(R.id.vTemp, fmtTemp(s.temp)); txt(R.id.vPress, fmtPress(s.pressure))
+        peakLine(R.id.vTempMin, R.string.peak_min, peak.minTemp) { fmtTemp(it) }
         compass.phase = if (recoveries[s.serial]?.recovered == true) Phase.NONE
             else FlightLogic.phase(s.velV, System.currentTimeMillis() - s.timeMs)
         renderPlaces()
-        txt(R.id.cVv, if (s.velV.isNaN()) "" else String.format(BR, "%s %.1f m/s", if (s.velV < 0) "↓" else "↑", abs(s.velV)))
+        txt(R.id.cVv, if (s.velV.isNaN()) ""
+            else (if (s.velV < 0) "↓ " else "↑ ") + Format.vSpeedText(abs(s.velV), vSpeedUnit).removePrefix("+"))
 
         val u = me
         if (u != null) {
@@ -793,14 +801,14 @@ class MainActivity : Activity(), LocationListener {
         getSharedPreferences("cfg", MODE_PRIVATE).edit().putBoolean("sheetCollapsed", on).apply()
     }
 
-    /** Settings: units (altitude m/ft, temperature °C/°F, horizontal speed), map type and the landing alarm. */
+    /** Settings: units (altitude, temperature, horizontal and vertical speed), map type and the landing alarm. */
     private fun showSettings() = Dialogs.settings(this,
-        Dialogs.Settings(altFeet, tempF, mapStyle, alarmKm, speedUnit)) { s ->
-        altFeet = s.feet; tempF = s.fahrenheit; speedUnit = s.speedUnit
+        Dialogs.Settings(altFeet, tempF, mapStyle, alarmKm, speedUnit, vSpeedUnit)) { s ->
+        altFeet = s.feet; tempF = s.fahrenheit; speedUnit = s.speedUnit; vSpeedUnit = s.vSpeedUnit
         if (s.mapStyle != mapStyle) { map.setStyleName(s.mapStyle); saveMapSettings(s.mapStyle) }
         if (s.alarmKm != alarmKm) { alarmKm = s.alarmKm; alarm.reset() }
         getSharedPreferences("cfg", MODE_PRIVATE).edit().putBoolean("altFeet", s.feet)
-            .putBoolean("tempF", s.fahrenheit).putInt("alarmKm", s.alarmKm).putInt("speedUnit", s.speedUnit).apply()
+            .putBoolean("tempF", s.fahrenheit).putInt("alarmKm", s.alarmKm).putInt("speedUnit", s.speedUnit).putInt("vSpeedUnit", s.vSpeedUnit).apply()
         render()
     }
 

@@ -204,5 +204,8 @@
     <string name="height_toast">Altura sobre el suelo en el aterrizaje previsto (sin predicción: sobre tu altitud). Toca de nuevo para la altitud.</string>
     <string name="altitude_toast">Altitud sobre el nivel del mar. Toca de nuevo para la altura sobre el suelo.</string>
     <string name="units_speed_label">VELOCIDAD HORIZONTAL</string>
+    <string name="units_vspeed_label">VELOCIDAD VERTICAL</string>
+    <string name="peak_max">máx %1$s</string>
+    <string name="peak_min">mín %1$s</string>
     <string name="unit_kn">Nudos (kn)</string>
 </resources>

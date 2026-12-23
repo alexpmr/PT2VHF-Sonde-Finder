@@ -19,7 +19,8 @@ adb shell am broadcast -a com.android.systemui.demo -e command notifications -e 
 
 fix() { for i in 1 2 3; do adb emu geo fix "$LON" "$LAT" 1100; sleep 1; done; }
 
-# app settings: 25 km, last 30 days, no usage ping (keeps the site's user count clean)
+# app settings: 25 km, last 30 days, no usage ping (keeps the site's user count clean);
+# UNITS=imperial: feet, °F and knots
 prefs() { # $1 = map style, $2 = sheet collapsed
   cat > /tmp/cfg.xml <<XML
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
@@ -31,6 +32,7 @@ prefs() { # $1 = map style, $2 = sheet collapsed
     <boolean name="inviteDone" value="true" />
     <string name="mapStyle">$1</string>
     <boolean name="sheetCollapsed" value="$2" />
+$([ "${UNITS:-}" = imperial ] && printf '    <boolean name="altFeet" value="true" />\n    <boolean name="tempF" value="true" />\n    <int name="speedUnit" value="2" />\n    <int name="vSpeedUnit" value="2" />')
 </map>
 XML
   adb shell am force-stop $PKG

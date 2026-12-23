@@ -205,5 +205,8 @@
     <string name="height_toast">Wysokość nad ziemią w przewidywanym miejscu lądowania (bez prognozy: nad Twoją wysokością). Dotknij ponownie, aby zobaczyć wysokość n.p.m.</string>
     <string name="altitude_toast">Wysokość nad poziomem morza. Dotknij ponownie, aby zobaczyć wysokość nad ziemią.</string>
     <string name="units_speed_label">PRĘDKOŚĆ POZIOMA</string>
+    <string name="units_vspeed_label">PRĘDKOŚĆ PIONOWA</string>
+    <string name="peak_max">maks. %1$s</string>
+    <string name="peak_min">min. %1$s</string>
     <string name="unit_kn">Węzły (kn)</string>
 </resources>

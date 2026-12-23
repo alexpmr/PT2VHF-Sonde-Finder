@@ -22,7 +22,29 @@ object FlightLogic {
     /** Highest altitude (m) and horizontal speed (m/s) and lowest temperature (°C) of a flight; NaN: not known. */
     data class Peaks(val maxAlt: Double = Double.NaN, val maxVelH: Double = Double.NaN, val minTemp: Double = Double.NaN)
 
-    fun peaks(track: List<Point>, now: Sonde?): Peaks = Peaks()
+    /** Below this (°C) it is a missing sensor, not the air: some sondes report −273. */
+    private const val MIN_AIR_TEMP = -150.0
+
+    /**
+     * The extremes of a flight, from its [track] and from what the sonde says [now] (the track is asked
+     * for less often than the position). Nothing without a track: "the highest so far" would only repeat
+     * the current value. What the track never carries stays unknown (the key frames of an old flight
+     * have the altitude only).
+     */
+    fun peaks(track: List<Point>, now: Sonde?): Peaks {
+        if (track.size < 2) return Peaks()
+        fun hi(a: Double, b: Double) = if (a.isNaN()) b else if (b.isNaN()) a else maxOf(a, b)
+        fun lo(a: Double, b: Double) = if (a.isNaN()) b else if (b.isNaN()) a else minOf(a, b)
+        fun air(c: Double) = if (c > MIN_AIR_TEMP) c else Double.NaN
+        var alt = Double.NaN; var vel = Double.NaN; var temp = Double.NaN
+        for (p in track) { alt = hi(alt, p.alt); vel = hi(vel, p.velH); temp = lo(temp, air(p.temp)) }
+        if (now != null) {
+            if (!alt.isNaN()) alt = hi(alt, now.alt)
+            if (!vel.isNaN()) vel = hi(vel, now.velH)
+            if (!temp.isNaN()) temp = lo(temp, air(now.temp))
+        }
+        return Peaks(alt, vel, temp)
+    }
 
     /** A sonde not heard for this long is no longer drawn as flying. */
     const val LIVE_MS = 10 * 60_000L

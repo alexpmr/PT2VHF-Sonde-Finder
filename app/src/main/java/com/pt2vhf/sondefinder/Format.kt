@@ -25,7 +25,10 @@ object Format {
         else String.format(l, when (unit) { Units.MS -> "%.1f m/s"; Units.KN -> "%.0f kn"; else -> "%.0f km/h" },
             Units.speed(ms, unit))
 
-    fun vSpeedText(ms: Double, unit: Int, l: Locale = Locale.getDefault()): String = ""
+    /** Vertical speed with its sign, in m/s or in knots ([Units.KN]); always one decimal. */
+    fun vSpeedText(ms: Double, unit: Int, l: Locale = Locale.getDefault()): String = if (ms.isNaN()) "—"
+        else (if (unit == Units.KN) String.format(l, "%+.1f\u00A0kn", Units.speed(ms, Units.KN))
+              else String.format(l, "%+.1f\u00A0m/s", ms)).replace("-", "−")
 
     /** hPa; very small values (stratosphere) keep two decimals. */
     fun pressText(h: Double, l: Locale = Locale.getDefault()): String = if (h.isNaN() || h <= 0) "—"

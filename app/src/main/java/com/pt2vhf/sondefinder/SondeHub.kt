@@ -126,7 +126,7 @@ object SondeHub {
             val la = o.d("lat")
             val lo = o.d("lon")
             if (la.isNaN() || lo.isNaN()) continue
-            out.add(Point(la, lo, o.d("alt"), parseTime(o.optString("datetime", k))))
+            out.add(Point(la, lo, o.d("alt"), parseTime(o.optString("datetime", k)), o.d("vel_h"), o.d("temp")))
         }
         out.sortBy { it.timeMs }
         return out

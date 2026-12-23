@@ -10,9 +10,10 @@ uma bússola com agulha estilo ADF aponta para a escolhida, com a distância emb
 
 - **Mapa** (MapLibre + OpenFreeMap/OpenStreetMap, tema escuro, ou **satélite** Esri World Imagery com nomes de lugares; nomes sempre de pé ao girar) com todas as sondas do filtro, sua posição, a trajetória e o pouso previsto da sonda selecionada.
 - **Fase do voo no mapa**: balão enquanto a sonda sobe, paraquedas enquanto desce (ponto quando parada ou sem sinal há mais de 10 min).
-- **Configurações** (⚙ no topo): altitude em metros ou pés, temperatura em °C ou °F, velocidade horizontal em km/h, m/s ou nós, tipo de mapa (inclusive satélite) e o alarme de pouso. Nome e versão no topo ("PT2VHF Sonde Finder 1.13.4").
+- **Configurações** (⚙ no topo): altitude em metros ou pés, temperatura em °C ou °F, velocidade horizontal em km/h, m/s ou nós, velocidade vertical em m/s ou nós, tipo de mapa (inclusive satélite) e o alarme de pouso. Nome e versão no topo ("PT2VHF Sonde Finder 1.13.5").
 - **Altitude × altura**: toque no cartão de altitude (mapa ou bússola) para alternar entre a altitude acima do nível do mar e a altura acima do solo (elevação do pouso previsto; sem previsão, a altitude do celular).
-- **Temperatura e pressão** do último pacote da sonda selecionada, no card do mapa ("—" quando a sonda não envia o dado); a temperatura aparece na unidade escolhida e, em letra menor, na outra.
+- **Temperatura e pressão** do último pacote da sonda selecionada, no card do mapa ("—" quando a sonda não envia o dado); a temperatura aparece na unidade escolhida em Configurações.
+- **Extremos do voo**: em letra menor, abaixo da altitude e da velocidade horizontal, o máximo do voo; abaixo da temperatura, a mínima. Vêm da trilha da sonda: sem trilha, a linha não aparece, e num voo antigo (sem trilha no SondeHub) só a altitude máxima é conhecida.
 - **Pouso**: enquanto a sonda cai, quanto falta ("~12 min"); depois de cair, o horário estimado do pouso ("~14:32"). **Local do pouso** com rua, bairro e cidade (Geocoder do Android; Nominatim/OpenStreetMap como reserva).
 - **Card do mapa recolhível**: toque na alça do card para ver mais mapa.
 - **Bússola**: grande, com o ícone de balão (subindo) ou paraquedas (descendo) no centro e o endereço do alvo embaixo da distância.

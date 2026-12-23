@@ -1,18 +1,18 @@
-# Graph Report - sf-raio  (2026-12-22)
+# Graph Report - sf-raio  (2026-12-23)
 
 ## Corpus Check
-- 44 files · ~26,144 words
+- 45 files · ~27,393 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 57 file(s) not represented in the graph (top: .xml 50, (none) 3, .properties 2)
-- WARNING: 57 of 101 files seen (56%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 57 of 102 files seen (56%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 709 nodes · 1447 edges · 33 communities (15 shown, 18 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 35 edges (avg confidence: 0.89)
+- 745 nodes · 1521 edges · 35 communities (16 shown, 19 thin omitted)
+- Extraction: 97% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 38 edges (avg confidence: 0.89)
 - Token cost: 117,139 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `215279e1`
+- Built from commit: `b5b2e357`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,8 +23,8 @@
 - SondeMap
 - Lógica de voo e alarme
 - SondeHub
-- with
-- Format
+- inputs
+- Test
 - Build e assinatura no CI
 - PlaceCache
 - Atualização OTA do site
@@ -40,18 +40,21 @@
 - Idiomas do app
 - Detector de proximidade
 - Kind
+- with
+- PeaksAndVerticalSpeedTest
+- Format
 
 ## God Nodes (most connected - your core abstractions)
-1. `MainActivity` - 85 edges
+1. `MainActivity` - 86 edges
 2. `SondeMap` - 43 edges
-3. `SondeHub` - 24 edges
-4. `PredictionFeed` - 23 edges
-5. `Sonde` - 15 edges
-6. `Point` - 15 edges
-7. `MqttTest` - 14 edges
-8. `SondeHubParseTest` - 13 edges
+3. `PredictionFeed` - 24 edges
+4. `SondeHub` - 24 edges
+5. `Sonde` - 17 edges
+6. `Point` - 17 edges
+7. `SondeHubParseTest` - 14 edges
+8. `MqttTest` - 14 edges
 9. `HeadingTracker` - 13 edges
-10. `SondeFeed` - 12 edges
+10. `with` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Upload key (alias sondefinder)` --semantically_similar_to--> `Permanent signing key (SHA-256 db5e19d5...121d)`  [INFERRED] [semantically similar]
@@ -73,7 +76,7 @@
 - **Google Play store rollout (listing, data safety, closed test, upload key)** — docs_play_play_console_store_listing, docs_play_play_console_data_safety, docs_play_play_console_closed_test, docs_play_play_console_upload_key, backlog_play_1_12_0_rollout, docs_release_notes_google_play_notes [INFERRED 0.85]
 - **Signed release distribution pipeline (Actions -> site OTA / Play)** — readme_build_apk_workflow, readme_permanent_signing_key, readme_sync_sonde_release_workflow, readme_site_ota_update, readme_play_in_app_updates, backlog_github_play_flavors [INFERRED 0.85]
 
-## Communities (33 total, 18 thin omitted)
+## Communities (35 total, 19 thin omitted)
 
 ### Community 1 - "Ciclo de vida das telas"
 Cohesion: 0.05
@@ -89,19 +92,19 @@ Nodes (10): FlightLogic, AlarmHit, Landing, Phase, DOWN, NONE, UP, LandingAlarm 
 
 ### Community 5 - "SondeHub"
 Cohesion: 0.08
-Nodes (12): SondeFeed, Detail, Query, Result, Point, Prediction, Recovery, Sonde (+4 more)
+Nodes (13): Peaks, SondeFeed, Detail, Query, Result, Point, Prediction, Recovery (+5 more)
 
-### Community 7 - "with"
-Cohesion: 0.06
-Nodes (33): LAT, LON, lat, lon, jobs, shots, default, description (+25 more)
+### Community 7 - "inputs"
+Cohesion: 0.05
+Nodes (33): jobs, name, on, pull_request, push, workflow_dispatch, branches, lat (+25 more)
 
-### Community 8 - "Format"
-Cohesion: 0.06
-Nodes (7): Format, Places, Units, SpeedAndHeightTest, FormatTest, PlacesJoinTest, UnitsTest
+### Community 8 - "Test"
+Cohesion: 0.14
+Nodes (4): Places, Units, PlacesJoinTest, UnitsTest
 
 ### Community 9 - "Build e assinatura no CI"
-Cohesion: 0.07
-Nodes (29): env, permissions, runs-on, steps, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD (+21 more)
+Cohesion: 0.09
+Nodes (22): env, permissions, runs-on, steps, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD (+14 more)
 
 ### Community 10 - "PlaceCache"
 Cohesion: 0.10
@@ -116,7 +119,7 @@ Cohesion: 0.09
 Nodes (3): Bearing, HeadingTracker, BearingTest
 
 ### Community 13 - "RadiusScaleTest"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (3): RadiusScale, LandingAlarmTest, RadiusScaleTest
 
 ### Community 14 - "Dialogs.kt"
@@ -132,33 +135,37 @@ Cohesion: 0.17
 Nodes (4): Mqtt, Packet, Reader, MqttTest
 
 ### Community 28 - "Kind"
-Cohesion: 0.29
+Cohesion: 0.33
 Nodes (5): Kind, LIVE, OLD, RECOVERED, Other
+
+### Community 31 - "with"
+Cohesion: 0.09
+Nodes (23): LAT, LON, RADIUS, UNITS, WAIT, WINDOW, steps, env (+15 more)
 
 ## Ambiguous Edges - Review These
 - `Store listing (name, short/full descriptions pt-BR and en-US)` → `Radius and time-window filter`  [AMBIGUOUS]
   docs/play/PLAY-CONSOLE.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **18 isolated node(s):** `LIVE`, `OLD`, `RECOVERED`, `DOWN`, `NONE` (+13 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 148 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **18 isolated node(s):** `UP`, `DOWN`, `NONE`, `LIVE`, `OLD` (+13 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 162 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MainActivity` connect `Tela principal e dados` to `.onLowMemory`, `Ciclo de vida das telas`, `SondeMap`, `SondeHub`, `Format`, `PlaceCache`, `HeadingTracker`, `CompassView.kt`, `PredictionFeed`, `Kind`, `.onStart`, `.onStop`?**
-  _High betweenness centrality (0.340) - this node is a cross-community bridge._
-- **What connects `LIVE`, `OLD`, `RECOVERED` to the rest of the system?**
+- **Why does `MainActivity` connect `Tela principal e dados` to `.onLowMemory`, `Ciclo de vida das telas`, `SondeMap`, `SondeHub`, `PlaceCache`, `HeadingTracker`, `CompassView.kt`, `PredictionFeed`, `.onStart`, `.onStop`?**
+  _High betweenness centrality (0.337) - this node is a cross-community bridge._
+- **What connects `UP`, `DOWN`, `NONE` to the rest of the system?**
   _18 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Tela principal e dados` be split into smaller, more focused modules?**
-  _Cohesion score 0.07023705004389816 - nodes in this community are weakly interconnected._
-- **Why does `SondeMap` connect `SondeMap` to `Tela principal e dados`, `.onLowMemory`, `Ciclo de vida das telas`, `Camadas do mapa (MapLibre)`, `PlaceCache`, `HeadingTracker`, `.apply`, `.symbols`, `Kind`, `.onStart`, `.onStop`, `.applyBrightness`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
+  _Cohesion score 0.06735159817351598 - nodes in this community are weakly interconnected._
+- **Why does `SondeMap` connect `SondeMap` to `Tela principal e dados`, `.onLowMemory`, `Ciclo de vida das telas`, `Camadas do mapa (MapLibre)`, `PlaceCache`, `HeadingTracker`, `.apply`, `.onStyle`, `Kind`, `.onStart`, `.onStop`?**
+  _High betweenness centrality (0.101) - this node is a cross-community bridge._
 - **Should `Ciclo de vida das telas` be split into smaller, more focused modules?**
-  _Cohesion score 0.05411764705882353 - nodes in this community are weakly interconnected._
-- **Why does `PredictionFeed` connect `PredictionFeed` to `Tela principal e dados`, `PlaceCache`, `Lógica de voo e alarme`, `SondeHub`?**
-  _High betweenness centrality (0.084) - this node is a cross-community bridge._
+  _Cohesion score 0.05079825834542816 - nodes in this community are weakly interconnected._
+- **Why does `PredictionFeed` connect `PredictionFeed` to `Tela principal e dados`, `PlaceCache`, `Lógica de voo e alarme`?**
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

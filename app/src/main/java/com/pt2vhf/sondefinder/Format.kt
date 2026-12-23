@@ -25,6 +25,8 @@ object Format {
         else String.format(l, when (unit) { Units.MS -> "%.1f m/s"; Units.KN -> "%.0f kn"; else -> "%.0f km/h" },
             Units.speed(ms, unit))
 
+    fun vSpeedText(ms: Double, unit: Int, l: Locale = Locale.getDefault()): String = ""
+
     /** hPa; very small values (stratosphere) keep two decimals. */
     fun pressText(h: Double, l: Locale = Locale.getDefault()): String = if (h.isNaN() || h <= 0) "—"
         else String.format(l, if (h < 10) "%.2f hPa" else "%.1f hPa", h)

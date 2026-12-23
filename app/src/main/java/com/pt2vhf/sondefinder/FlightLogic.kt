@@ -19,6 +19,11 @@ object FlightLogic {
         return alt - ground
     }
 
+    /** Highest altitude (m) and horizontal speed (m/s) and lowest temperature (°C) of a flight; NaN: not known. */
+    data class Peaks(val maxAlt: Double = Double.NaN, val maxVelH: Double = Double.NaN, val minTemp: Double = Double.NaN)
+
+    fun peaks(track: List<Point>, now: Sonde?): Peaks = Peaks()
+
     /** A sonde not heard for this long is no longer drawn as flying. */
     const val LIVE_MS = 10 * 60_000L
 

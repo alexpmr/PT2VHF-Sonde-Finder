@@ -25,7 +25,9 @@ data class Sonde(
 
 data class Recovery(val serial: String, val recovered: Boolean, val by: String, val description: String, val timeMs: Long)
 
-data class Point(val lat: Double, val lon: Double, val alt: Double, val timeMs: Long)
+/** A position of a flight. [velH] (m/s) and [temp] (°C) only where the source has them (telemetry frames). */
+data class Point(val lat: Double, val lon: Double, val alt: Double, val timeMs: Long,
+                 val velH: Double = Double.NaN, val temp: Double = Double.NaN)
 
 data class Prediction(val path: List<Point>) {
     val landing: Point? get() = path.lastOrNull()

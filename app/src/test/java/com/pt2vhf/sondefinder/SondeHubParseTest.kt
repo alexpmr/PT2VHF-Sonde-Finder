@@ -90,6 +90,15 @@ class SondeHubParseTest {
         assertTrue(t[0].timeMs < t[1].timeMs)
     }
 
+    @Test fun trackKeepsSpeedAndTemperatureOfEachFrame() {
+        val body = """{"W1": {
+            "2026-12-02T18:53:35.000000Z": {"datetime": "2026-12-02T18:53:35.000000Z", "lat": 47.2, "lon": 10.6, "alt": 2650.0, "vel_h": 12.5, "temp": -3.4},
+            "2026-12-02T18:54:35.000000Z": {"datetime": "2026-12-02T18:54:35.000000Z", "lat": 47.3, "lon": 10.7, "alt": 2400.0}}}"""
+        val t = SondeHub.parseTrack("W1", body)
+        assertEquals(12.5, t[0].velH, 0.0); assertEquals(-3.4, t[0].temp, 0.0)
+        assertTrue(t[1].velH.isNaN()); assertTrue(t[1].temp.isNaN())
+    }
+
     @Test fun trackOfAnotherSondeIsEmpty() {
         assertTrue(SondeHub.parseTrack("W1", "{}").isEmpty())
     }

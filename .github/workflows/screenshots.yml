@@ -6,6 +6,9 @@ on:
     inputs:
       lat: { description: 'Latitude', default: '-15.7801' }
       lon: { description: 'Longitude', default: '-47.9292' }
+      radius: { description: 'Filter radius, km', default: '25' }
+      window: { description: 'Filter window, hours (one of the app choices)', default: '720' }
+      wait: { description: 'Extra seconds before the first screenshot', default: '0' }
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -26,6 +29,9 @@ jobs:
         env:
           LAT: ${{ inputs.lat }}
           LON: ${{ inputs.lon }}
+          RADIUS: ${{ inputs.radius }}
+          WINDOW: ${{ inputs.window }}
+          WAIT: ${{ inputs.wait }}
         with:
           api-level: 34
           target: google_apis

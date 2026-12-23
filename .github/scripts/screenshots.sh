@@ -24,8 +24,8 @@ prefs() { # $1 = map style, $2 = sheet collapsed
   cat > /tmp/cfg.xml <<XML
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
-    <int name="radiusKm" value="25" />
-    <int name="windowH" value="720" />
+    <int name="radiusKm" value="${RADIUS:-25}" />
+    <int name="windowH" value="${WINDOW:-720}" />
     <boolean name="usagePing" value="false" />
     <long name="lastUpdateCheck" value="9999999999999" />
     <boolean name="inviteDone" value="true" />
@@ -58,6 +58,7 @@ tap() {
 
 prefs dark false
 start
+sleep "${WAIT:-0}"   # checks of live data: give the feed time to send a prediction
 shot 01-mapa
 tap navCompass && sleep 6 && shot 02-bussola
 tap navMap; sleep 2
@@ -69,5 +70,7 @@ prefs satellite true
 start
 sleep 6; shot 06-satelite
 
+# what the live prediction feed did during the run (support and checks)
+adb logcat -d -s PredictionFeed > shots/feed-log.txt || true
 adb shell am force-stop $PKG
 ls -l shots

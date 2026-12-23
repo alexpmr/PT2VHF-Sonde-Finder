@@ -1,5 +1,6 @@
 package com.pt2vhf.sondefinder
 
+import android.util.Log
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -76,6 +77,8 @@ class PredictionFeed(private val onPrediction: (String, Prediction) -> Unit) {
 
     private fun guard(f: () -> Unit) { try { f() } catch (e: Exception) {} }
     private fun post(f: () -> Unit) { try { io.execute { guard(f) } } catch (e: RejectedExecutionException) {} }
+    /** logcat, tag PredictionFeed: what the feed did (sonde serials and landing places are public data). */
+    private fun log(m: String) { Log.i("PredictionFeed", m) }
     private fun nextId(): Int { packetId = packetId % 65535 + 1; return packetId }
 
     private fun wanted(): Set<String> =
@@ -92,6 +95,7 @@ class PredictionFeed(private val onPrediction: (String, Prediction) -> Unit) {
         val add = want - subscribed
         if (drop.isNotEmpty()) s.send(Mqtt.unsubscribe(nextId(), drop.mapNotNull { SondeHub.predictionTopic(it) }).toByteString())
         if (add.isNotEmpty()) s.send(Mqtt.subscribe(nextId(), add.mapNotNull { SondeHub.predictionTopic(it) }).toByteString())
+        if (drop.isNotEmpty() || add.isNotEmpty()) log("listening to ${want.size} sonde(s): ${want.take(5).joinToString(",")}")
         subscribed = want
         if (latest.size > KEEP) latest.keys.retainAll(want)
     }
@@ -104,6 +108,7 @@ class PredictionFeed(private val onPrediction: (String, Prediction) -> Unit) {
         val address = url ?: (try { SondeHub.feedUrl() } catch (e: Exception) { SondeHub.FEED_URL }).also { url = it }
         val req = try { request(address) } catch (e: IllegalArgumentException) { url = SondeHub.FEED_URL; request(SondeHub.FEED_URL) }
         val gen = ++generation
+        log("connecting to $address")
         reader = Mqtt.Reader(); ready = false; subscribed = emptySet(); lastRxAt = System.currentTimeMillis()
         ws = http.newWebSocket(req, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) =
@@ -121,14 +126,15 @@ class PredictionFeed(private val onPrediction: (String, Prediction) -> Unit) {
         val packets = try { reader.feed(chunk) } catch (e: IOException) { drop(); return }
         for (p in packets) {
             if (p.type == Mqtt.CONNACK) {
-                if (p.connackCode != 0) { drop(); return }
+                if (p.connackCode != 0) { log("refused by the server: ${p.connackCode}"); drop(); return }
                 ready = true
+                log("connected")
                 sync()
             } else if (p.type == Mqtt.PUBLISH) {
                 val (serial, pred) = p.publish()?.let { SondeHub.parsePrediction(it.second) } ?: continue
                 if (serial !in subscribed) continue
                 retryMs = RETRY_MS // the feed works: the next failure starts from the short wait again
-                latest[serial] = pred
+                if (latest.put(serial, pred) == null) pred.landing?.let { log("first prediction of $serial: ${pred.path.size} points, landing ${it.lat},${it.lon}") }
                 onPrediction(serial, pred)
             }
         }
@@ -136,7 +142,7 @@ class PredictionFeed(private val onPrediction: (String, Prediction) -> Unit) {
 
     private fun keepAlive() {
         val s = ws ?: return
-        if (System.currentTimeMillis() - lastRxAt > SILENT_MS) drop()
+        if (System.currentTimeMillis() - lastRxAt > SILENT_MS) { log("silent for over ${SILENT_MS / 1000} s"); drop() }
         else if (ready) s.send(Mqtt.PINGREQ.toByteString())
     }
 
@@ -144,6 +150,7 @@ class PredictionFeed(private val onPrediction: (String, Prediction) -> Unit) {
     private fun lost() {
         ws = null; ready = false; subscribed = emptySet()
         if (wanted().isEmpty() || retry != null) return
+        log("connection lost, trying again in ${retryMs / 1000} s")
         retry = io.schedule(Runnable { guard { retry = null; sync() } }, retryMs, TimeUnit.MILLISECONDS)
         retryMs = minOf(retryMs * 2, RETRY_MAX_MS)
     }
@@ -158,6 +165,7 @@ class PredictionFeed(private val onPrediction: (String, Prediction) -> Unit) {
         generation++
         if (ready) s.send(Mqtt.DISCONNECT.toByteString())
         s.close(1000, null)
+        log("closed")
         ws = null; ready = false; subscribed = emptySet()
     }
 }

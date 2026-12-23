@@ -8,6 +8,8 @@ Itens relatados em testes. Registrar aqui; implementar quando o mantenedor pedir
   notificação fixa "alarme ativo") e retirado na 1.13.1, porque o Google Play só aceita esse tipo de serviço com uma
   declaração na Play Console que inclui um vídeo mostrando o uso. Depende do mantenedor gravar o vídeo e preencher a
   declaração; o código retirado está no commit `077834a`. Até lá o alarme funciona com o app aberto.
+- **Altitude e velocidade: valor atual e máximos do voo** (22/12/2026): nos cartões de altitude e de
+  velocidade, mostrar o valor atual e também o máximo que a sonda atingiu durante o voo.
 
 ## Resolvido
 

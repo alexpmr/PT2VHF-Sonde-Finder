@@ -65,6 +65,9 @@ object SondeFeed {
         return Result(list, pick(list, q.manual, dist), rec, hist)
     }
 
+    /** Which prediction the screen shows (not written yet: see SondeFeedTest). */
+    fun prediction(live: Prediction?, shown: Prediction?, lookedUp: Prediction?): Prediction? = null
+
     /** Null fields: that request failed. */
     class Detail(val track: List<Point>?, val pred: Prediction?)
 

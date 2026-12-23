@@ -166,6 +166,12 @@ object SondeHub {
         return out
     }
 
+    /** Live feed message (not written yet: see SondeHubParseTest). */
+    internal fun parsePrediction(body: String): Pair<String, Prediction>? = null
+
+    /** Live feed topic of a sonde (not written yet: see SondeHubParseTest). */
+    fun predictionTopic(serial: String): String? = null
+
     /** A past flight from /sondes/summary: last received frame, predicted landing and key frames. */
     data class Flight(val sonde: Sonde, val landing: Point?, val frames: List<Point>)
 

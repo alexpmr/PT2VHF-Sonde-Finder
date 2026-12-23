@@ -78,6 +78,17 @@ class SondeFeedTest {
     private fun s(serial: String, t: Long, lat: Double = 0.0) =
         Sonde(serial, "RS41", lat, 0.0, 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, t, "")
 
+    @Test fun predictionShownPrefersTheLiveFeed() {
+        val live = Prediction(listOf(Point(1.0, 1.0, 0.0, 10)))
+        val shown = Prediction(listOf(Point(2.0, 2.0, 0.0, 20)))
+        val looked = Prediction(listOf(Point(3.0, 3.0, 0.0, 0)))
+        assertEquals(live, SondeFeed.prediction(live, shown, looked))
+        // no feed message (flight over): what is on the screen stays; the one-time lookup only fills an empty card
+        assertEquals(shown, SondeFeed.prediction(null, shown, looked))
+        assertEquals(looked, SondeFeed.prediction(null, null, looked))
+        assertNull(SondeFeed.prediction(null, null, null))
+    }
+
     @Test fun liveFrameWinsOverOlderArchive() {
         val hist = listOf(SondeHub.Flight(s("A", 100), null, emptyList()), SondeHub.Flight(s("B", 50), null, emptyList()))
         val merged = SondeFeed.merge(hist, listOf(s("A", 200), s("C", 10))).associateBy { it.serial }

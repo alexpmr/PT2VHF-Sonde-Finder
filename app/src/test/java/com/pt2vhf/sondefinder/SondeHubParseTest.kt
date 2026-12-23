@@ -2,6 +2,7 @@ package com.pt2vhf.sondefinder
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -59,6 +60,43 @@ class SondeHubParseTest {
         val p = SondeHub.parsePredictions(listOf("A", "B", "C"), body)
         assertEquals(setOf("A"), p.keys)
         assertEquals(10_000L, p.getValue("A").landing!!.timeMs)
+    }
+
+    // live feed (MQTT over WebSocket), trimmed from a message of 22/12/2026 on prediction/X3742916
+    private val feed = """{"serial": "X3742916", "type": "RS41", "subtype": "RS41-SGP", "datetime": "2026-12-22T23:54:00Z",
+        "position": [-49.0478, -25.4810], "altitude": 8815.98, "ascent_rate": 4.26, "descent_rate": 4.6,
+        "burst_altitude": 26700.0, "descending": false, "landed": false,
+        "data": [{"time": 1797983640, "lat": -25.481, "lon": -49.0478, "alt": 8816},
+                 {"time": 1797987180, "lat": -25.4701, "lon": -48.9312, "alt": 26700},
+                 {"time": 1797990725, "lat": -25.4342, "lon": -48.8619, "alt": 51}]}"""
+
+    @Test fun feedPredictionReadsSerialAndPath() {
+        val (serial, p) = SondeHub.parsePrediction(feed)!!
+        assertEquals("X3742916", serial)
+        assertEquals(3, p.path.size)
+        val land = p.landing!!
+        assertEquals(-25.4342, land.lat, 1e-9); assertEquals(-48.8619, land.lon, 1e-9); assertEquals(51.0, land.alt, 0.0)
+        assertEquals(1797990725_000L, land.timeMs)
+    }
+
+    @Test fun feedPredictionDataAsString() {
+        val (serial, p) = SondeHub.parsePrediction("""{"serial": "A", "data": "[{\"time\": 10, \"lat\": 1.5, \"lon\": 2.5, \"alt\": 100}]"}""")!!
+        assertEquals("A", serial); assertEquals(10_000L, p.landing!!.timeMs)
+    }
+
+    @Test fun feedPredictionWithoutPathIsNull() {
+        assertNull(SondeHub.parsePrediction("""{"serial": "A", "data": []}"""))
+        assertNull(SondeHub.parsePrediction("""{"serial": "A", "data": "not json"}"""))
+        assertNull(SondeHub.parsePrediction("""{"serial": "A", "data": [{"time": 1, "lat": null, "lon": 2.0}]}"""))
+        assertNull(SondeHub.parsePrediction("""{"data": [{"time": 1, "lat": 1.0, "lon": 2.0, "alt": 3.0}]}"""))
+        assertNull(SondeHub.parsePrediction("not json")); assertNull(SondeHub.parsePrediction("[]"))
+    }
+
+    @Test fun predictionTopicOnlyForPlainSerials() {
+        assertEquals("prediction/X3742916", SondeHub.predictionTopic("X3742916"))
+        assertEquals("prediction/DFM-21012345", SondeHub.predictionTopic("DFM-21012345"))
+        // never a wildcard or another level: that would subscribe to every sonde in the world
+        for (bad in listOf("#", "+", "A/B", "A#", "", " ", "A B")) assertNull(bad, SondeHub.predictionTopic(bad))
     }
 
     @Test fun trackSortedByTime() {

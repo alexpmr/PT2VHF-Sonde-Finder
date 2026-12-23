@@ -6,17 +6,60 @@ package com.pt2vhf.sondefinder
  * [detail] block on the network and run on the screen's background threads.
  */
 object SondeFeed {
-    const val POLL_MS = 5_000L        // nearby poll interval (one request at a time, never queued)
+    // SondeHub asks apps not to poll: one request, then its live feed (PredictionFeed). The feed has
+    // no "sondes near a place", so the list is still asked on a timer, as seldom as the screen can bear:
+    // https://github.com/projecthorus/sondehub-infra/wiki/API-(Beta)
+    const val POLL_MS = 60_000L       // the list while a sonde is flying (one request at a time, never queued)
+    const val IDLE_MS = 120_000L      // ...and while none is
+    const val FAIL_MS = 30_000L       // after a list request that failed
+    const val REC_MS = 600_000L       // recovery reports
+    const val TRACK_MS = 300_000L     // track of a flying sonde; in between it grows with the positions that arrive
+    const val RETRY_MS = 60_000L      // a track request that failed
+    const val LOOK_MS = 600_000L      // a flight summary that failed or had no landing is asked again after this
+    const val STEP_MS = 2_000L        // feed positions closer than this to the one on screen are skipped
 
-    const val REC_MS = 120_000L
+    /** When to ask for the list again: once a minute while a sonde flies, every two minutes otherwise. */
+    fun pollInterval(all: List<Sonde>, now: Long, failed: Boolean = false): Long = when {
+        failed -> FAIL_MS
+        all.any { now - it.timeMs < FlightLogic.LIVE_MS } -> POLL_MS
+        else -> IDLE_MS
+    }
 
-    fun pollInterval(all: List<Sonde>, now: Long, failed: Boolean = false): Long = POLL_MS
-    fun detailDue(same: Boolean, ok: Boolean, live: Boolean, hasLanding: Boolean, sinceMs: Long): Boolean = true
-    fun fresher(shown: Sonde, frame: Sonde): Boolean = true
-    fun newest(shown: Sonde?, listed: Sonde): Sonde = listed
-    fun withNewest(list: List<Sonde>, s: Sonde): List<Sonde> = list
-    fun extend(track: List<Point>, s: Sonde): List<Point> = track
-    fun fill(frame: Sonde, prev: Sonde): Sonde = frame
+    /**
+     * Whether to ask (again) for the track and flight summary of the sonde on screen, [sinceMs] after
+     * the last answer: at once for another sonde ([same] false); a flying one ([live]) every few
+     * minutes; one that landed only while its landing place is unknown, since its track no longer
+     * changes. [ok]: the last track request worked.
+     */
+    fun detailDue(same: Boolean, ok: Boolean, live: Boolean, hasLanding: Boolean, sinceMs: Long): Boolean = when {
+        !same -> true
+        !ok -> sinceMs > RETRY_MS
+        live -> sinceMs > TRACK_MS
+        else -> !hasLanding && sinceMs > LOOK_MS
+    }
+
+    /** A feed position replaces the one on screen: same sonde and far enough ahead (several receivers send the same seconds). */
+    fun fresher(shown: Sonde, frame: Sonde): Boolean = frame.serial == shown.serial && frame.timeMs >= shown.timeMs + STEP_MS
+
+    /** The feed can be ahead of the list: the sonde on screen never goes back in time. */
+    fun newest(shown: Sonde?, listed: Sonde): Sonde =
+        if (shown != null && shown.serial == listed.serial && shown.timeMs > listed.timeMs) shown else listed
+
+    /** The list with the newer position of [s] in its place. */
+    fun withNewest(list: List<Sonde>, s: Sonde): List<Sonde> =
+        list.map { if (it.serial == s.serial && s.timeMs > it.timeMs) s else it }
+
+    /** The track with a newer position at its end. An empty track stays empty: the flight so far has not arrived yet. */
+    fun extend(track: List<Point>, s: Sonde): List<Point> =
+        if (track.isEmpty() || s.timeMs <= track.last().timeMs) track
+        else track + Point(s.lat, s.lon, s.alt, s.timeMs, s.velH, s.temp)
+
+    /** A frame from a receiver that does not decode everything keeps what the previous frame of the same sonde had. */
+    fun fill(frame: Sonde, prev: Sonde): Sonde = if (frame.serial != prev.serial) frame else frame.copy(
+        type = frame.type.ifBlank { prev.type },
+        freq = if (frame.freq.isNaN()) prev.freq else frame.freq,
+        temp = if (frame.temp.isNaN()) prev.temp else frame.temp,
+        pressure = if (frame.pressure.isNaN()) prev.pressure else frame.pressure)
 
     /** Archived flights plus live sondes, one entry per serial: the most recently heard wins. */
     fun merge(hist: Collection<SondeHub.Flight>, live: List<Sonde>): List<Sonde> {

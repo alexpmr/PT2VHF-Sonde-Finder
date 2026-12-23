@@ -36,12 +36,13 @@ uma bússola com agulha estilo ADF aponta para a escolhida, com a distância emb
 | Uso | Endpoint |
 | --- | --- |
 | Sondas na área (último pacote de cada) | `GET /sondes?lat&lon&distance&last` |
+| Posição da sonda na tela (no ar) | canal ao vivo do SondeHub: MQTT sobre WebSocket, tópico `sondes/<serial>` |
 | Trajetória | `GET /sondes/telemetry?duration&serial` |
 | Previsão de pouso (sonda no ar) | canal ao vivo do SondeHub: MQTT sobre WebSocket, tópico `prediction/<serial>` |
 | Último pouso previsto (voo encerrado) | `GET /sondes/summary`, uma vez por sonda |
 | Relatos de resgate | `GET /recovered?lat&lon&distance&last` |
 
-Consulta a cada 5 s (a cada 2 min em janelas maiores que 24 h sem sonda no ar), uma requisição por vez: se a anterior ainda não respondeu, a rodada é pulada, sem fila. A trajetória é atualizada a cada 30 s. A previsão de pouso não é mais pedida: chega pelo canal ao vivo do SondeHub, cerca de uma por minuto para cada sonda no ar (desde 22/12/2026 o SondeHub responde 403 a `GET /predictions` para aplicativos de terceiros). Sem resposta nova por mais de 30 s, o selo "ao vivo" vira "Atualizado há X".
+O SondeHub pede que os aplicativos não consultem por tempo: uma consulta, depois o canal ao vivo. A sonda na tela segue pelo canal ao vivo (posição a cada poucos segundos). A lista é consultada a cada 1 min com sonda no ar e a cada 2 min sem, uma requisição por vez: se a anterior ainda não respondeu, a rodada é pulada, sem fila. A trajetória é pedida uma vez e cresce com as posições que chegam, com uma conferência a cada 5 min durante o voo. Relatos de resgate a cada 10 min. Se o SondeHub recusar as consultas (HTTP 429 ou 403), nada é pedido por 10 min e o selo mostra "Pausa até HH:MM". A previsão de pouso não é mais pedida: chega pelo canal ao vivo do SondeHub, cerca de uma por minuto para cada sonda no ar (desde 22/12/2026 o SondeHub responde 403 a `GET /predictions` para aplicativos de terceiros). Sem lista nova 30 s depois do prazo da consulta seguinte, o selo "ao vivo" vira "Atualizado há X".
 
 ## Compilar
 

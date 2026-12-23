@@ -209,4 +209,7 @@
     <string name="peak_max">maks. %1$s</string>
     <string name="peak_min">min. %1$s</string>
     <string name="unit_kn">Węzły (kt)</string>
+    <string name="rate_limited">Pauza do %1$s</string>
+    <string name="rate_limited_sondehub">limit zapytań SondeHub: wznowienie o %1$s</string>
+    <string name="rate_limited_toast">SondeHub ograniczył zapytania z tej sieci. Lista zostanie pobrana ponownie o %1$s; sonda na ekranie jest dalej aktualizowana kanałem na żywo.</string>
 </resources>

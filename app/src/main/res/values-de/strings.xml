@@ -207,4 +207,7 @@
     <string name="peak_max">max. %1$s</string>
     <string name="peak_min">min. %1$s</string>
     <string name="unit_kn">Knoten (kt)</string>
+    <string name="rate_limited">Pause bis %1$s</string>
+    <string name="rate_limited_sondehub">SondeHub-Abfragelimit: weiter um %1$s</string>
+    <string name="rate_limited_toast">SondeHub hat die Abfragen aus diesem Netz begrenzt. Die Liste wird um %1$s wieder abgefragt; die angezeigte Sonde läuft über den Live-Feed weiter.</string>
 </resources>

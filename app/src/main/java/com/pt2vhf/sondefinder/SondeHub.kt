@@ -38,9 +38,41 @@ object SondeHub {
     private const val BASE = "https://api.v2.sondehub.org"
     internal val UA = "PT2VHF-SondeFinder/${BuildConfig.VERSION_NAME} (Android)"
 
+    /**
+     * SondeHub refused a request for asking too much (HTTP 429) or blocked the app (403): nothing
+     * else is asked until [untilMs]. https://github.com/projecthorus/sondehub-infra/wiki/Rate-Limiting
+     */
+    class RateLimited(val untilMs: Long) : java.io.IOException("SondeHub rate limit")
+
+    const val PAUSE_MS = 600_000L        // "rate limiting will be removed after 10 minutes"
+    const val PAUSE_MAX_MS = 3_600_000L
+
+    /** How long to stay quiet: what the server asks (Retry-After, in seconds), never under 10 minutes nor over an hour. */
+    internal fun pauseMs(retryAfter: String?): Long =
+        ((retryAfter?.trim()?.toLongOrNull() ?: 0L).coerceAtMost(PAUSE_MAX_MS / 1000) * 1000).coerceIn(PAUSE_MS, PAUSE_MAX_MS)
+
+    /** Remembers a refusal, so that no request at all goes out during the pause (apart from the network for the tests). */
+    internal class Pause {
+        @Volatile private var until = 0L
+
+        /** Before a request. */
+        fun check(now: Long) { val u = until; if (now < u) throw RateLimited(u) }
+
+        /** The status [code] of an answer. */
+        fun answer(code: Int, retryAfter: String?, now: Long) {
+            if (code != 429 && code != 403) return
+            val u = now + pauseMs(retryAfter)
+            until = u
+            throw RateLimited(u)
+        }
+    }
+
+    private val pause = Pause()
+
     // readMs: live requests must fail fast (a stuck request holds back the next update);
     // history summaries are slow on the server and keep the long timeout.
     private fun get(path: String, readMs: Int = 60000): String {
+        pause.check(System.currentTimeMillis())
         val c = URL(BASE + path).openConnection() as HttpURLConnection
         c.connectTimeout = 10000
         c.readTimeout = readMs
@@ -48,6 +80,7 @@ object SondeHub {
         c.setRequestProperty("Accept", "application/json")
         try {
             val code = c.responseCode
+            pause.answer(code, c.getHeaderField("Retry-After"), System.currentTimeMillis())
             if (code !in 200..299) throw RuntimeException("HTTP $code")
             // Some endpoints always answer gzip; decompress if the stack did not already.
             val raw = java.io.BufferedInputStream(c.inputStream)
@@ -60,16 +93,6 @@ object SondeHub {
             c.disconnect()
         }
     }
-
-    class RateLimited(val untilMs: Long) : java.io.IOException("SondeHub rate limit")
-    internal class Pause {
-        fun check(now: Long) {}
-        fun answer(code: Int, retryAfter: String?, now: Long) {}
-    }
-    internal fun pauseMs(retryAfter: String?): Long = 0
-    fun telemetryTopic(serial: String): String? = null
-    fun feedTopics(selected: String?, alarm: Set<String>): Set<String> = emptySet()
-    internal fun parseTelemetry(body: String): List<Sonde> = emptyList()
 
     fun parseTime(s: String?): Long {
         if (s.isNullOrBlank()) return 0
@@ -142,7 +165,8 @@ object SondeHub {
         return out
     }
 
-    // ---- landing predictions: live feed only. Since 12/2026 the REST predictor (/predictions) answers
+    // ---- live feed (PredictionFeed): positions of the sonde on screen, and landing predictions.
+    // Landing predictions: live feed only. Since 12/2026 the REST predictor (/predictions) answers
     // 403 to third-party apps; SondeHub asks them to listen to its MQTT feed instead (PredictionFeed):
     // https://github.com/projecthorus/sondehub-infra/wiki/3rd-party-predictor-access
 
@@ -152,10 +176,33 @@ object SondeHub {
     /** Blocking (network): where the live feed is. Asked once per run of the app, never on a timer. */
     fun feedUrl(): String = get("/sondes/websocket", 10000).trim().takeIf { it.startsWith("wss://") } ?: FEED_URL
 
-    /** Feed topic with the predictions of one sonde; null if the serial could not be a single topic. */
-    fun predictionTopic(serial: String): String? =
+    private fun topic(kind: String, serial: String): String? =
         if (serial.isEmpty() || serial.length > 64 || serial.any { it in "#+/" || it.isWhitespace() || it.isISOControl() }) null
-        else "prediction/$serial"
+        else "$kind/$serial"
+
+    /** Feed topic with the predictions of one sonde; null if the serial could not be a single topic. */
+    fun predictionTopic(serial: String): String? = topic("prediction", serial)
+
+    /** Feed topic with the positions of one sonde as SondeHub receives them; null as in [predictionTopic]. */
+    fun telemetryTopic(serial: String): String? = topic("sondes", serial)
+
+    /**
+     * What the app listens to: position and prediction of the sonde on screen ([selected]) and the
+     * predictions of the sondes the landing alarm watches. One topic per sonde, never a wildcard.
+     */
+    fun feedTopics(selected: String?, alarm: Set<String>): Set<String> =
+        ((alarm + listOfNotNull(selected)).mapNotNull { predictionTopic(it) } +
+            listOfNotNull(selected?.let { telemetryTopic(it) })).toSet()
+
+    /** Feed message with positions: one frame or a list of them. Frames without serial, position or time are left out. */
+    internal fun parseTelemetry(body: String): List<Sonde> {
+        val t = body.trim()
+        val frames = try {
+            if (t.startsWith("[")) JSONArray(t).let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }
+            else listOf(JSONObject(t))
+        } catch (e: Exception) { return emptyList() }
+        return frames.mapNotNull { parseSonde("", it) }.filter { it.serial.isNotEmpty() && it.timeMs > 0 }
+    }
 
     /** One feed message: the sonde and its predicted path, the last point being the landing. */
     internal fun parsePrediction(body: String): Pair<String, Prediction>? {

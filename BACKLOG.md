@@ -11,6 +11,14 @@ Itens relatados em testes. Registrar aqui; implementar quando o mantenedor pedir
 
 ## Resolvido
 
+- **v1.13.7** — "Sem conexão" (relatado em 23/12/2026): o SondeHub limitou as consultas da rede (HTTP 429) porque o
+  app pedia a lista a cada 5 s e a trilha a cada 30 s, e o SondeHub pede aos aplicativos que não consultem por tempo.
+  Agora a sonda na tela vem pelo canal ao vivo (tópico `sondes/<serial>`); a lista é pedida a cada 1 min com sonda em
+  voo e a cada 2 min sem; a trilha, uma vez e depois a cada 5 min só durante o voo; recuperações a cada 10 min; as
+  sondas em voo do alarme a cada 5 min. Quando o SondeHub recusa (429 ou 403), nada é pedido por 10 min e o selo
+  mostra "Pausa até HH:MM" (`SondeHub.Pause`). A lista continua sendo pedida por tempo porque o canal ao vivo não
+  tem "sondas perto de um lugar"; o tópico `sondes-new/#` permitiria trocar isso por avisos de sonda nova.
+
 - **v1.13.6** (a 1.13.5 foi gerada para teste e não publicada) — Altitude e velocidade com o valor atual e o máximo do voo (pedido em 22/12/2026), e ajustes de
   unidade relatados em 23/12/2026: abaixo da altitude e da velocidade horizontal aparece o máximo do voo, e abaixo
   da temperatura a mínima, na unidade escolhida em Configurações (`FlightLogic.peaks`, a partir da trilha; sem

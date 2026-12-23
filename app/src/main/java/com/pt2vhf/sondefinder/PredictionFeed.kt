@@ -17,16 +17,17 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 /**
- * Landing predictions from SondeHub's live feed (MQTT over WebSocket), the way SondeHub asks apps to
- * get them: since 12/2026 its REST predictor answers 403 to third-party apps.
- * https://github.com/projecthorus/sondehub-infra/wiki/MQTT-Websockets
+ * SondeHub's live feed (MQTT over WebSocket), the way SondeHub asks apps to follow sondes instead of
+ * polling its REST API: https://github.com/projecthorus/sondehub-infra/wiki/MQTT-Websockets
+ * - landing predictions (since 12/2026 the REST predictor answers 403 to third-party apps): of the
+ *   sonde on screen and, with the landing alarm on, of the ones flying around;
+ * - positions of the sonde on screen, as SondeHub receives them (about one per second and receiver).
  *
- * One connection, and one topic per sonde (never a wildcard): the sonde on screen and, with the
- * landing alarm on, the ones flying around. SondeHub publishes a prediction per flying sonde about
- * once a minute. The last one of each sonde is kept, so a sonde shows it again at once when it is
- * selected again or has just landed.
+ * One connection, and one topic per sonde (never a wildcard). SondeHub publishes a prediction per
+ * flying sonde about once a minute. The last one of each sonde is kept, so a sonde shows it again at
+ * once when it is selected again or has just landed.
  */
-class PredictionFeed(private val onPrediction: (String, Prediction) -> Unit) {
+class PredictionFeed(private val onPosition: (Sonde) -> Unit = {}, private val onPrediction: (String, Prediction) -> Unit) {
     companion object {
         const val KEEP_ALIVE_S = 60         // promised to the server; a ping goes every PING_S
         const val PING_S = 30L
@@ -49,7 +50,8 @@ class PredictionFeed(private val onPrediction: (String, Prediction) -> Unit) {
     private var ws: WebSocket? = null
     private var generation = 0              // callbacks of a connection already given up are ignored
     private var ready = false               // the server accepted the connection (CONNACK)
-    private var subscribed: Set<String> = emptySet()
+    private var subscribed: Set<String> = emptySet() // topics
+    private var heard: String? = null       // sonde whose first position by the feed was logged
     private var reader = Mqtt.Reader()
     private var packetId = 0
     private var lastRxAt = 0L
@@ -81,8 +83,8 @@ class PredictionFeed(private val onPrediction: (String, Prediction) -> Unit) {
     private fun log(m: String) { Log.i("PredictionFeed", m) }
     private fun nextId(): Int { packetId = packetId % 65535 + 1; return packetId }
 
-    private fun wanted(): Set<String> =
-        if (!active) emptySet() else (alarm + listOfNotNull(selected)).filter { SondeHub.predictionTopic(it) != null }.toSet()
+    /** The topics to listen to now. */
+    private fun wanted(): Set<String> = if (!active) emptySet() else SondeHub.feedTopics(selected, alarm)
 
     /** Brings the connection in line with what is wanted: open it, close it, or change the topics. */
     private fun sync() {
@@ -93,11 +95,11 @@ class PredictionFeed(private val onPrediction: (String, Prediction) -> Unit) {
         if (!ready) return // the topics go out once the server accepts the connection
         val drop = subscribed - want
         val add = want - subscribed
-        if (drop.isNotEmpty()) s.send(Mqtt.unsubscribe(nextId(), drop.mapNotNull { SondeHub.predictionTopic(it) }).toByteString())
-        if (add.isNotEmpty()) s.send(Mqtt.subscribe(nextId(), add.mapNotNull { SondeHub.predictionTopic(it) }).toByteString())
-        if (drop.isNotEmpty() || add.isNotEmpty()) log("listening to ${want.size} sonde(s): ${want.take(5).joinToString(",")}")
+        if (drop.isNotEmpty()) s.send(Mqtt.unsubscribe(nextId(), drop.toList()).toByteString())
+        if (add.isNotEmpty()) s.send(Mqtt.subscribe(nextId(), add.toList()).toByteString())
+        if (drop.isNotEmpty() || add.isNotEmpty()) log("listening to ${want.size} topic(s): ${want.take(5).joinToString(",")}")
         subscribed = want
-        if (latest.size > KEEP) latest.keys.retainAll(want)
+        if (latest.size > KEEP) latest.keys.retainAll { SondeHub.predictionTopic(it) in want }
     }
 
     private fun request(address: String) = Request.Builder().url(address)
@@ -131,11 +133,19 @@ class PredictionFeed(private val onPrediction: (String, Prediction) -> Unit) {
                 log("connected")
                 sync()
             } else if (p.type == Mqtt.PUBLISH) {
-                val (serial, pred) = p.publish()?.let { SondeHub.parsePrediction(it.second) } ?: continue
-                if (serial !in subscribed) continue
+                val (topic, text) = p.publish() ?: continue
+                if (topic !in subscribed) continue
                 retryMs = RETRY_MS // the feed works: the next failure starts from the short wait again
-                if (latest.put(serial, pred) == null) pred.landing?.let { log("first prediction of $serial: ${pred.path.size} points, landing ${it.lat},${it.lon}") }
-                onPrediction(serial, pred)
+                if (topic.startsWith("prediction/")) {
+                    val (serial, pred) = SondeHub.parsePrediction(text) ?: continue
+                    if (SondeHub.predictionTopic(serial) != topic) continue
+                    if (latest.put(serial, pred) == null) pred.landing?.let { log("first prediction of $serial: ${pred.path.size} points, landing ${it.lat},${it.lon}") }
+                    onPrediction(serial, pred)
+                } else for (s in SondeHub.parseTelemetry(text)) {
+                    if (SondeHub.telemetryTopic(s.serial) != topic) continue
+                    if (heard != s.serial) { heard = s.serial; log("first position of ${s.serial} by the feed: ${s.lat},${s.lon}") }
+                    onPosition(s)
+                }
             }
         }
     }

@@ -208,4 +208,7 @@
     <string name="peak_max">max %1$s</string>
     <string name="peak_min">min %1$s</string>
     <string name="unit_kn">Nodi (kt)</string>
+    <string name="rate_limited">In pausa fino alle %1$s</string>
+    <string name="rate_limited_sondehub">limite di richieste di SondeHub: riprende alle %1$s</string>
+    <string name="rate_limited_toast">SondeHub ha limitato le richieste da questa rete. L’elenco viene richiesto di nuovo alle %1$s; la sonda sullo schermo continua tramite il flusso live.</string>
 </resources>

@@ -11,7 +11,12 @@ Itens relatados em testes. Registrar aqui; implementar quando o mantenedor pedir
 
 ## Resolvido
 
-- **v1.13.3** — Raio de busca do Filtro de 1 a 200 km, com padrão de 100 km (pedido em 22/12/2026; antes o
+- **v1.13.4** — Pouso previsto não aparecia mais (relatado em 22/12/2026): o SondeHub passou a responder 403 a
+  `GET /predictions` para aplicativos de terceiros. A previsão passa a vir pelo canal ao vivo do SondeHub (MQTT
+  sobre WebSocket, um tópico por sonda: a da tela e as que o alarme de pouso acompanha; `PredictionFeed` e `Mqtt`,
+  com testes). Voo encerrado: último pouso previsto do resumo do voo, pedido uma vez por sonda. O alarme de pouso
+  usava a mesma previsão e também estava parado; voltou, com aviso cerca de um minuto depois de a sonda aparecer.
+- **v1.13.3** (não publicada: saiu junto com a 1.13.4) — Raio de busca do Filtro de 1 a 200 km, com padrão de 100 km (pedido em 22/12/2026; antes o
   limite e o padrão eram 25 km). O controle deslizante para de 1 em 1 km até 25 km, de 5 em 5 até 100 km e de
   10 em 10 até 200 km (`RadiusScale`, com testes). Quem já tinha um raio gravado continua com ele; o padrão novo
   vale para quem nunca aplicou o Filtro.

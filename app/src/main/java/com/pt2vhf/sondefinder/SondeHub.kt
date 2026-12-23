@@ -34,7 +34,7 @@ data class Prediction(val path: List<Point>) {
 /** Minimal client for the public SondeHub v2 REST API (https://api.v2.sondehub.org). */
 object SondeHub {
     private const val BASE = "https://api.v2.sondehub.org"
-    private val UA = "PT2VHF-SondeFinder/${BuildConfig.VERSION_NAME} (Android)"
+    internal val UA = "PT2VHF-SondeFinder/${BuildConfig.VERSION_NAME} (Android)"
 
     // readMs: live requests must fail fast (a stuck request holds back the next update);
     // history summaries are slow on the server and keep the long timeout.
@@ -130,47 +130,41 @@ object SondeHub {
         return out
     }
 
-    /** Landing prediction calculated by SondeHub for this sonde, if any. */
-    fun prediction(serial: String): Prediction? = predictions(listOf(serial))[serial]
+    // ---- landing predictions: live feed only. Since 12/2026 the REST predictor (/predictions) answers
+    // 403 to third-party apps; SondeHub asks them to listen to its MQTT feed instead (PredictionFeed):
+    // https://github.com/projecthorus/sondehub-infra/wiki/3rd-party-predictor-access
 
-    /** Landing predictions for several sondes in one request (serial → prediction). */
-    fun predictions(serials: Collection<String>): Map<String, Prediction> {
-        if (serials.isEmpty()) return emptyMap()
-        val s = URLEncoder.encode(serials.joinToString(","), "UTF-8")
-        return parsePredictions(serials, get("/predictions?vehicles=$s", 20000))
-    }
+    /** Address of the feed when SondeHub cannot be asked for it (it has not changed for years). */
+    const val FEED_URL = "wss://ws-reader.v2.sondehub.org/"
 
-    internal fun parsePredictions(serials: Collection<String>, body: String): Map<String, Prediction> {
-        val arr = JSONArray(body)
-        val out = HashMap<String, Prediction>()
-        for (i in 0 until arr.length()) {
-            val p = arr.optJSONObject(i) ?: continue
-            val serial = p.optString("vehicle")
-            if (serial !in serials) continue
-            val raw = p.opt("data")
-            val data = when (raw) {
-                is JSONArray -> raw
-                is String -> try { JSONArray(raw) } catch (e: Exception) { null }
-                else -> null
-            } ?: continue
-            val pts = ArrayList<Point>()
-            for (j in 0 until data.length()) {
-                val q = data.optJSONObject(j) ?: continue
-                val la = q.d("lat")
-                val lo = q.d("lon")
-                if (la.isNaN() || lo.isNaN()) continue
-                pts.add(Point(la, lo, q.d("alt"), (q.optDouble("time", 0.0) * 1000).toLong()))
-            }
-            if (pts.isNotEmpty()) out[serial] = Prediction(pts)
+    /** Blocking (network): where the live feed is. Asked once per run of the app, never on a timer. */
+    fun feedUrl(): String = get("/sondes/websocket", 10000).trim().takeIf { it.startsWith("wss://") } ?: FEED_URL
+
+    /** Feed topic with the predictions of one sonde; null if the serial could not be a single topic. */
+    fun predictionTopic(serial: String): String? =
+        if (serial.isEmpty() || serial.length > 64 || serial.any { it in "#+/" || it.isWhitespace() || it.isISOControl() }) null
+        else "prediction/$serial"
+
+    /** One feed message: the sonde and its predicted path, the last point being the landing. */
+    internal fun parsePrediction(body: String): Pair<String, Prediction>? {
+        val p = try { JSONObject(body) } catch (e: Exception) { return null }
+        val serial = p.optString("serial")
+        if (serial.isEmpty()) return null
+        val data = when (val raw = p.opt("data")) {
+            is JSONArray -> raw
+            is String -> try { JSONArray(raw) } catch (e: Exception) { null }
+            else -> null
+        } ?: return null
+        val pts = ArrayList<Point>()
+        for (j in 0 until data.length()) {
+            val q = data.optJSONObject(j) ?: continue
+            val la = q.d("lat")
+            val lo = q.d("lon")
+            if (la.isNaN() || lo.isNaN()) continue
+            pts.add(Point(la, lo, q.d("alt"), (q.optDouble("time", 0.0) * 1000).toLong()))
         }
-        return out
+        return if (pts.isEmpty()) null else Pair(serial, Prediction(pts))
     }
-
-    /** Live feed message (not written yet: see SondeHubParseTest). */
-    internal fun parsePrediction(body: String): Pair<String, Prediction>? = null
-
-    /** Live feed topic of a sonde (not written yet: see SondeHubParseTest). */
-    fun predictionTopic(serial: String): String? = null
 
     /** A past flight from /sondes/summary: last received frame, predicted landing and key frames. */
     data class Flight(val sonde: Sonde, val landing: Point?, val frames: List<Point>)
@@ -181,15 +175,16 @@ object SondeHub {
         return Point(la, lo, o.d("alt"), parseTime(o.optString("datetime", null)))
     }
 
-    private fun summaryChunk(lat: Double, lon: Double, distM: Int, from: Long, to: Long, depth: Int, out: MutableMap<String, Flight>) {
+    private fun summaryChunk(lat: Double, lon: Double, distM: Int, from: Long, to: Long, depth: Int, out: MutableMap<String, Flight>,
+                             readMs: Int = 60000) {
         val f = Instant.ofEpochMilli(from).toString(); val t = Instant.ofEpochMilli(to).toString()
-        val root = JSONObject(get("/sondes/summary?lat=$lat&lon=$lon&distance=$distM&from=$f&to=$t&predictions_only=false&limit=200"))
+        val root = JSONObject(get("/sondes/summary?lat=$lat&lon=$lon&distance=$distM&from=$f&to=$t&predictions_only=false&limit=200", readMs))
         val r = root.optJSONObject("radiosondes") ?: return
         // 200 is the server cap: split the period so nothing is cut off
         if (r.length() >= 200 && depth < 6 && to - from > 3600_000L) {
             val mid = from + (to - from) / 2
-            summaryChunk(lat, lon, distM, from, mid, depth + 1, out)
-            summaryChunk(lat, lon, distM, mid, to, depth + 1, out)
+            summaryChunk(lat, lon, distM, from, mid, depth + 1, out, readMs)
+            summaryChunk(lat, lon, distM, mid, to, depth + 1, out, readMs)
             return
         }
         for (serial in r.keys()) {
@@ -229,6 +224,19 @@ object SondeHub {
             android.location.Location.distanceBetween(lat, lon, la, lo, res); return res[0] <= radiusM
         }
         return out.values.filter { near(it.sonde.lat, it.sonde.lon) || (it.landing != null && near(it.landing.lat, it.landing.lon)) }
+    }
+
+    /**
+     * Blocking (network): the summary of one flight, with the last landing prediction SondeHub kept.
+     * Asked once per sonde: it is what there is for a flight that is over (the live feed only carries
+     * sondes in the air). Null if SondeHub has no such flight.
+     */
+    fun flight(s: Sonde): Flight? {
+        if (s.timeMs <= 0) return null
+        val out = HashMap<String, Flight>()
+        // a flight lasts 2–3 h; the server matches the area on the launch side, hence the wide margin
+        summaryChunk(s.lat, s.lon, 150_000, s.timeMs - 6 * 3600_000L, s.timeMs + 60_000L, 0, out, 20000)
+        return out[s.serial]
     }
 
     /** Recovery reports (found / not found) within the area over the last [lastSec] (0 = all time). */

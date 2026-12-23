@@ -42,26 +42,6 @@ class SondeHubParseTest {
 
     @Test fun emptyNearby() = assertTrue(SondeHub.parseNearby("{}").isEmpty())
 
-    @Test fun predictionDataAsString() {
-        // the API sends "data" as a JSON string
-        val body = """[{"vehicle": "W1120629", "descending": 1, "landed": 0,
-            "data": "[{\"time\": 1796237670, \"lat\": 47.2649, \"lon\": 10.7335, \"alt\": 2424.1}, {\"time\": 1796238270, \"lat\": 47.2710, \"lon\": 10.7402, \"alt\": 820.5}]"},
-            {"vehicle": "OTHER", "data": "[{\"time\": 1, \"lat\": 1.0, \"lon\": 2.0, \"alt\": 3.0}]"}]"""
-        val p = SondeHub.parsePredictions(listOf("W1120629"), body)
-        assertEquals(setOf("W1120629"), p.keys) // sondes not asked for are ignored
-        val land = p.getValue("W1120629").landing!!
-        assertEquals(47.2710, land.lat, 1e-9); assertEquals(10.7402, land.lon, 1e-9)
-        assertEquals(1796238270_000L, land.timeMs)
-    }
-
-    @Test fun predictionDataAsArrayAndBroken() {
-        val body = """[{"vehicle": "A", "data": [{"time": 10, "lat": 1.5, "lon": 2.5, "alt": 100}]},
-            {"vehicle": "B", "data": "not json"}, {"vehicle": "C", "data": "[]"}]"""
-        val p = SondeHub.parsePredictions(listOf("A", "B", "C"), body)
-        assertEquals(setOf("A"), p.keys)
-        assertEquals(10_000L, p.getValue("A").landing!!.timeMs)
-    }
-
     // live feed (MQTT over WebSocket), trimmed from a message of 22/12/2026 on prediction/X3742916
     private val feed = """{"serial": "X3742916", "type": "RS41", "subtype": "RS41-SGP", "datetime": "2026-12-22T23:54:00Z",
         "position": [-49.0478, -25.4810], "altitude": 8815.98, "ascent_rate": 4.26, "descent_rate": 4.6,

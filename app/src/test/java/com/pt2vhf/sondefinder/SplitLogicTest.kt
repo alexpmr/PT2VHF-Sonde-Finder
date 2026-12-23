@@ -89,6 +89,17 @@ class SondeFeedTest {
         assertNull(SondeFeed.prediction(null, null, null))
     }
 
+    @Test fun trackShownSurvivesAFailedRefresh() {
+        val fresh = listOf(Point(1.0, 1.0, 0.0, 10)); val shown = listOf(Point(2.0, 2.0, 0.0, 20))
+        val frames = listOf(Point(3.0, 3.0, 0.0, 30))
+        assertEquals(fresh, SondeFeed.track(fresh, shown, frames))
+        assertEquals(shown, SondeFeed.track(null, shown, frames))        // request failed
+        assertEquals(shown, SondeFeed.track(emptyList(), shown, frames)) // answer without points
+        assertEquals(frames, SondeFeed.track(emptyList(), emptyList(), frames)) // old flight: summary only
+        assertEquals(frames, SondeFeed.track(null, emptyList(), frames))
+        assertTrue(SondeFeed.track(null, emptyList(), null).isEmpty())
+    }
+
     @Test fun liveFrameWinsOverOlderArchive() {
         val hist = listOf(SondeHub.Flight(s("A", 100), null, emptyList()), SondeHub.Flight(s("B", 50), null, emptyList()))
         val merged = SondeFeed.merge(hist, listOf(s("A", 200), s("C", 10))).associateBy { it.serial }

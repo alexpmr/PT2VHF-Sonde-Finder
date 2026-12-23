@@ -43,7 +43,8 @@ class MainActivity : Activity(), LocationListener {
         const val DEFAULT_RADIUS_KM = RadiusScale.DEFAULT_KM  // filter until the user changes it...
         const val DEFAULT_WINDOW_H = 24   // ...and the last 24 h (must be one of WINDOWS_H)
         val WINDOWS_H = intArrayOf(1, 3, 6, 12, 24, 48, 168, 360, 720, 2160, 4320, 8760)
-        const val DETAIL_MS = 30_000L     // track / prediction refresh
+        const val DETAIL_MS = 30_000L     // track refresh
+        const val LOOK_AGAIN_MS = 600_000L // a flight summary that failed or had nothing is asked again after this
         const val STALE_MS = 30_000L      // no fresh list for this long: say so instead of "live"
         val ACCENT = Color.parseColor("#FF8A3D")
         val BLUE = Color.parseColor("#4DA3FF")
@@ -76,6 +77,9 @@ class MainActivity : Activity(), LocationListener {
     private var sonde: Sonde? = null
     private var track: List<Point> = emptyList()
     private var pred: Prediction? = null
+    // flight summaries asked one sonde at a time (the landing of a flight that is over), and when
+    private val looked = HashMap<String, SondeHub.Flight>()
+    private val lookedAt = HashMap<String, Long>()
     // history (/sondes/summary), cached: it only changes when the filter or place changes
     private var histFlights: Map<String, SondeHub.Flight> = emptyMap()
     private var histKey = ""
@@ -103,7 +107,9 @@ class MainActivity : Activity(), LocationListener {
     private lateinit var head: HeadingTracker
     private val detector: Detector = Detector(this, ui, { targetDistance() }) { updateDetectorLabel(it) }
     private val places: PlaceCache = PlaceCache(this, ui) { renderPlaces() }
-    private val alarm: ScreenAlarm = ScreenAlarm(this, ui, { alarmKm }) { showAlarm(it) }
+    // landing predictions arrive by SondeHub's live feed: the sonde on screen and the alarm's
+    private val feed = PredictionFeed { serial, p -> ui.post { if (sonde?.serial == serial) { pred = p; render(); updateMap() } } }
+    private val alarm: ScreenAlarm = ScreenAlarm(this, ui, { alarmKm }, feed) { showAlarm(it) }
     private lateinit var locations: LocationManager
 
     // ---------------------------------------------------------------- lifecycle
@@ -192,6 +198,7 @@ class MainActivity : Activity(), LocationListener {
         map.onResume()
         startLocation()
         head.register()
+        feed.active(true)
         ui.post(poll)
         ui.post(tick)
         detector.set(detectorWanted) // onPause silences it; back on screen it returns to what the user left
@@ -202,6 +209,7 @@ class MainActivity : Activity(), LocationListener {
         super.onPause()
         map.onPause()
         head.unregister()
+        feed.active(false)
         try { locations.removeUpdates(this) } catch (_: SecurityException) {}
         ui.removeCallbacks(poll)
         ui.removeCallbacks(tick)
@@ -216,7 +224,7 @@ class MainActivity : Activity(), LocationListener {
     override fun onDestroy() {
         super.onDestroy()
         map.onDestroy()
-        io.shutdownNow(); detailIo.shutdownNow(); alarm.shutdown(); places.shutdown()
+        io.shutdownNow(); detailIo.shutdownNow(); alarm.shutdown(); places.shutdown(); feed.shutdown()
     }
 
     // ---------------------------------------------------------------- map
@@ -328,12 +336,14 @@ class MainActivity : Activity(), LocationListener {
                     else {
                         if (nearest.serial != sonde?.serial) {
                             autoFitDone = false
-                            if (nearest.serial != detailSerial) { track = emptyList(); pred = null }
+                            if (nearest.serial != detailSerial) { track = emptyList(); pred = feed.latest(nearest.serial) }
                         }
                         sonde = nearest
                         if (nearest.serial != detailSerial || System.currentTimeMillis() - lastDetailAt > DETAIL_MS)
-                            fetchDetail(nearest.serial, hist[nearest.serial])
+                            fetchDetail(nearest, hist[nearest.serial])
                     }
+                    // the feed only carries sondes in the air: listen while the one on screen is being heard
+                    feed.select(nearest?.takeIf { System.currentTimeMillis() - it.timeMs < FlightLogic.LIVE_MS }?.serial)
                     render(); updateMap()
                     // opened from the alarm notification: show that sonde if it is within the filter
                     pendingSerial?.let { p -> pendingSerial = null; if (list.any { it.serial == p }) select(p) }
@@ -344,21 +354,27 @@ class MainActivity : Activity(), LocationListener {
         }
     }
 
-    /** Track and prediction of the selected sonde, on their own thread so the list keeps updating. */
-    private fun fetchDetail(serial: String, archived: SondeHub.Flight?) {
+    /** Track and flight summary of the selected sonde, on their own thread so the list keeps updating. */
+    private fun fetchDetail(s: Sonde, archived: SondeHub.Flight?) {
         if (detailBusy) return
         detailBusy = true
-        val ageMs = sonde?.takeIf { it.serial == serial && it.timeMs > 0 }?.let { System.currentTimeMillis() - it.timeMs } ?: 0L
+        val serial = s.serial
+        val now = System.currentTimeMillis()
+        val ageMs = if (s.timeMs > 0) now - s.timeMs else 0L
+        val known = archived ?: looked[serial]
+        // one lookup per sonde, and only while there is no prediction for it
+        val lookUp = known == null && feed.latest(serial) == null && now - (lookedAt[serial] ?: 0L) > LOOK_AGAIN_MS
+        if (lookUp) lookedAt[serial] = now
         detailIo.execute {
-            val d = SondeFeed.detail(serial, ageMs, archived)
-            val tr = d.track; val pr = d.pred
+            val d = SondeFeed.detail(s, ageMs, known, lookUp)
             ui.post {
                 detailBusy = false
+                if (lookUp) d.flight?.let { looked[serial] = it }
                 if (sonde?.serial != serial) return@post // selection changed meanwhile
                 val same = detailSerial == serial
                 // a failed refresh keeps what was already shown for this sonde
-                track = tr ?: if (same) track else emptyList()
-                pred = pr ?: if (same) pred else null
+                track = SondeFeed.track(d.track, if (same) track else emptyList(), d.flight?.frames)
+                pred = SondeFeed.prediction(feed.latest(serial), if (same) pred else null, d.pred)
                 detailSerial = serial; lastDetailAt = System.currentTimeMillis()
                 render(); updateMap()
             }
@@ -732,7 +748,7 @@ class MainActivity : Activity(), LocationListener {
         manualSerial = serial
         val chosen = serial?.let { k -> all.firstOrNull { it.serial == k } }
         if (chosen != null && chosen.serial != sonde?.serial) {
-            sonde = chosen; track = emptyList(); pred = null; targetLanding = false
+            sonde = chosen; track = emptyList(); pred = feed.latest(chosen.serial); targetLanding = false
             autoFitDone = false
         }
         lastDetailAt = 0

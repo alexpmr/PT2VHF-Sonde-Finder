@@ -14,7 +14,7 @@ import java.util.concurrent.Executors
  * [onHits] (each sonde only once). [kmSetting] is the distance chosen in Settings (0 = off).
  */
 class ScreenAlarm(private val ctx: Context, private val ui: Handler, private val kmSetting: () -> Int,
-                  private val onHits: (List<FlightLogic.AlarmHit>) -> Unit) {
+                  private val feed: PredictionFeed, private val onHits: (List<FlightLogic.AlarmHit>) -> Unit) {
     private val io = Executors.newSingleThreadExecutor()
     private var busy = false
     private var lastAt = 0L
@@ -28,7 +28,7 @@ class ScreenAlarm(private val ctx: Context, private val ui: Handler, private val
         lastAt = now; busy = true
         val done = HashSet(alerted)
         io.execute {
-            val hits = try { LandingAlarm.check(lat, lon, km, done, now) } catch (e: Exception) { emptyList() }
+            val hits = try { LandingAlarm.check(lat, lon, km, done, feed, now) } catch (e: Exception) { emptyList() }
             ui.post {
                 busy = false
                 if (hits.isNotEmpty() && kmSetting() > 0) {
@@ -41,7 +41,7 @@ class ScreenAlarm(private val ctx: Context, private val ui: Handler, private val
     }
 
     /** The distance changed in Settings: check again right away and forget who was already announced. */
-    fun reset() { alerted.clear(); lastAt = 0 }
+    fun reset() { alerted.clear(); lastAt = 0; feed.alarm(emptySet()) }
 
     fun shutdown() { io.shutdownNow() }
 

@@ -9,8 +9,8 @@ android {
         applicationId = "com.pt2vhf.sondefinder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 23
-        versionName = "1.13.3"
+        versionCode = 24
+        versionName = "1.13.4"
         // Real phones only (ARM); x86 builds exist only for emulators and double the APK size.
         // -Pemulator (screenshot workflow only) keeps the x86_64 libraries for the CI emulator.
         if (!project.hasProperty("emulator")) ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
@@ -54,6 +54,9 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("org.maplibre.gl:android-sdk:13.8.0")
+    // WebSocket of the SondeHub live feed. Same OkHttp the map library already ships (its own
+    // dependency, version included): declared here only to be used from our code, the APK does not grow.
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Play build only: Google Play In-App Updates (the site APK uses UpdateManager).
     "playImplementation"("com.google.android.play:app-update:2.1.0")
     testImplementation("junit:junit:4.13.2")

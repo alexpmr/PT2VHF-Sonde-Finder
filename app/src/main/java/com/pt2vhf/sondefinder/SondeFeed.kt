@@ -65,21 +65,35 @@ object SondeFeed {
         return Result(list, pick(list, q.manual, dist), rec, hist)
     }
 
-    /** Which prediction the screen shows (not written yet: see SondeFeedTest). */
-    fun prediction(live: Prediction?, shown: Prediction?, lookedUp: Prediction?): Prediction? = null
+    /**
+     * The prediction the screen shows: the live feed's when there is one; else the one already on
+     * the screen for this sonde; the one-time lookup of the flight summary only fills an empty card
+     * (it can be older than what the feed sent while the sonde was flying).
+     */
+    fun prediction(live: Prediction?, shown: Prediction?, lookedUp: Prediction?): Prediction? = live ?: shown ?: lookedUp
 
-    /** Null fields: that request failed. */
-    class Detail(val track: List<Point>?, val pred: Prediction?)
+    /**
+     * The track the screen shows: the new one; if that request failed or came empty, the one already
+     * on the screen for this sonde; else the key frames of the flight summary (old flights have no
+     * live track any more).
+     */
+    fun track(fresh: List<Point>?, shown: List<Point>, frames: List<Point>?): List<Point> =
+        fresh?.takeIf { it.isNotEmpty() } ?: shown.ifEmpty { frames ?: emptyList() }
 
-    /** Blocking (network): track and prediction of a sonde last heard [ageMs] ago. */
-    fun detail(serial: String, ageMs: Long, archived: SondeHub.Flight?): Detail {
-        var tr = try { SondeHub.track(serial, trackDuration(ageMs)) } catch (e: Exception) { null }
-        var pr = try { SondeHub.prediction(serial) } catch (e: Exception) { null }
-        // old flights: no live track/prediction any more, use the archived summary
-        if (archived != null) {
-            if (tr.isNullOrEmpty()) tr = archived.frames
-            if (pr == null && archived.landing != null) pr = Prediction(listOf(archived.landing))
-        }
-        return Detail(tr, pr)
+    /** [track] null: that request failed. [flight]: the flight summary, given or looked up now. */
+    class Detail(val track: List<Point>?, val flight: SondeHub.Flight?) {
+        /** The landing kept in the summary: a place, without the path or the time. */
+        val pred: Prediction? get() = flight?.landing?.let { Prediction(listOf(it)) }
+    }
+
+    /**
+     * Blocking (network): track of a sonde last heard [ageMs] ago and its flight summary: [known]
+     * (from the archive or an earlier lookup) or, with [lookUp], asked now. The prediction of a
+     * sonde in the air is not asked for: it arrives by itself (PredictionFeed).
+     */
+    fun detail(s: Sonde, ageMs: Long, known: SondeHub.Flight?, lookUp: Boolean): Detail {
+        val tr = try { SondeHub.track(s.serial, trackDuration(ageMs)) } catch (e: Exception) { null }
+        val fl = known ?: if (lookUp) try { SondeHub.flight(s) } catch (e: Exception) { null } else null
+        return Detail(tr, fl)
     }
 }

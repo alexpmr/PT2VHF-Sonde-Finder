@@ -19,7 +19,7 @@ class SpeedAndHeightTest {
     @Test fun speedTextKeepsNumberAndUnitTogether() {
         assertEquals("36\u00A0km/h", Format.speedText(10.0, Units.KMH, br))
         assertEquals("10,0\u00A0m/s", Format.speedText(10.0, Units.MS, br))
-        assertEquals("19\u00A0kn", Format.speedText(10.0, Units.KN, br))
+        assertEquals("19\u00A0kt", Format.speedText(10.0, Units.KN, br))
         assertEquals("—", Format.speedText(Double.NaN, Units.KN, br))
     }
 

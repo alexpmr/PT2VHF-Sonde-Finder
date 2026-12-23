@@ -15,8 +15,8 @@ class PeaksAndVerticalSpeedTest {
     @Test fun verticalSpeedInMetresPerSecondOrKnots() {
         assertEquals("+5,2\u00A0m/s", Format.vSpeedText(5.2, Units.MS, br))
         assertEquals("−8,0\u00A0m/s", Format.vSpeedText(-8.0, Units.MS, br))
-        assertEquals("+10,1\u00A0kn", Format.vSpeedText(5.2, Units.KN, br))
-        assertEquals("−19,4\u00A0kn", Format.vSpeedText(-10.0, Units.KN, br))
+        assertEquals("+10,1\u00A0kt", Format.vSpeedText(5.2, Units.KN, br))
+        assertEquals("−19,4\u00A0kt", Format.vSpeedText(-10.0, Units.KN, br))
         assertEquals("—", Format.vSpeedText(Double.NaN, Units.KN, br))
     }
 

@@ -301,7 +301,7 @@ class MainActivity : Activity(), LocationListener {
     }
 
     /** History windows change slowly: poll every 2 min, unless a sonde is flying. */
-    private fun pollInterval() = SondeFeed.pollInterval(windowH, all, System.currentTimeMillis())
+    private fun pollInterval() = SondeFeed.pollInterval(all, System.currentTimeMillis())
 
     private fun fetch() {
         val loc = me ?: return

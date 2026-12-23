@@ -5,6 +5,7 @@ import android.content.Context
 /** Landing alarm check, run by the screen while the app is open (ScreenAlarm). */
 object LandingAlarm {
     const val INTERVAL_MS = 60_000L     // one check per minute
+    const val DISCOVER_MS = INTERVAL_MS
     const val SEARCH_M = 400_000        // flying sondes this far away may still land near the user
     val KM = intArrayOf(0, 2, 5, 10, 20, 50)
     const val DEFAULT_KM = 5            // on at 5 km until the user chooses another distance (or off) in Settings

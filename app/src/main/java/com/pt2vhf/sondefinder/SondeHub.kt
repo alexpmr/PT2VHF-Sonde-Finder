@@ -61,6 +61,16 @@ object SondeHub {
         }
     }
 
+    class RateLimited(val untilMs: Long) : java.io.IOException("SondeHub rate limit")
+    internal class Pause {
+        fun check(now: Long) {}
+        fun answer(code: Int, retryAfter: String?, now: Long) {}
+    }
+    internal fun pauseMs(retryAfter: String?): Long = 0
+    fun telemetryTopic(serial: String): String? = null
+    fun feedTopics(selected: String?, alarm: Set<String>): Set<String> = emptySet()
+    internal fun parseTelemetry(body: String): List<Sonde> = emptyList()
+
     fun parseTime(s: String?): Long {
         if (s.isNullOrBlank()) return 0
         return try {

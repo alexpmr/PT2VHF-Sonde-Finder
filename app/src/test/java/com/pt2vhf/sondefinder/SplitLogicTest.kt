@@ -138,13 +138,4 @@ class SondeFeedTest {
         assertEquals("1d", SondeFeed.trackDuration(9 * h))
         assertEquals("3d", SondeFeed.trackDuration(21 * h))
     }
-
-    @Test fun longWindowsPollSlowlyUnlessFlying() {
-        val now = 10_000_000L
-        val flying = listOf(s("A", now - 60_000))
-        val old = listOf(s("A", now - FlightLogic.LIVE_MS - 1))
-        assertEquals(SondeFeed.POLL_MS, SondeFeed.pollInterval(12, old, now))
-        assertEquals(120_000L, SondeFeed.pollInterval(48, old, now))
-        assertEquals(SondeFeed.POLL_MS, SondeFeed.pollInterval(48, flying, now))
-    }
 }

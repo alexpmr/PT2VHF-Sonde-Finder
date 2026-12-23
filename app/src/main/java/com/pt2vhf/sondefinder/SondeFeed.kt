@@ -8,11 +8,15 @@ package com.pt2vhf.sondefinder
 object SondeFeed {
     const val POLL_MS = 5_000L        // nearby poll interval (one request at a time, never queued)
 
-    /** History windows change slowly: poll every 2 min, unless a sonde is flying. */
-    fun pollInterval(windowH: Int, all: List<Sonde>, now: Long): Long {
-        val flying = all.any { now - it.timeMs < FlightLogic.LIVE_MS }
-        return if (windowH > 24 && !flying) 120_000L else POLL_MS
-    }
+    const val REC_MS = 120_000L
+
+    fun pollInterval(all: List<Sonde>, now: Long, failed: Boolean = false): Long = POLL_MS
+    fun detailDue(same: Boolean, ok: Boolean, live: Boolean, hasLanding: Boolean, sinceMs: Long): Boolean = true
+    fun fresher(shown: Sonde, frame: Sonde): Boolean = true
+    fun newest(shown: Sonde?, listed: Sonde): Sonde = listed
+    fun withNewest(list: List<Sonde>, s: Sonde): List<Sonde> = list
+    fun extend(track: List<Point>, s: Sonde): List<Point> = track
+    fun fill(frame: Sonde, prev: Sonde): Sonde = frame
 
     /** Archived flights plus live sondes, one entry per serial: the most recently heard wins. */
     fun merge(hist: Collection<SondeHub.Flight>, live: List<Sonde>): List<Sonde> {

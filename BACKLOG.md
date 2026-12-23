@@ -12,6 +12,8 @@ Itens relatados em testes. Registrar aqui; implementar quando o mantenedor pedir
   200 km (o pedido começou em 100 km e subiu para 200 km no mesmo dia) e passar o padrão para 100 km. Hoje o
   limite e o padrão são 25 km (`MAX_RADIUS_KM` e `DEFAULT_RADIUS_KM` em `MainActivity.kt`; controle deslizante em
   `Dialogs.filter`). A decidir na implementação: quem já tem 25 km gravado continua em 25 km ou passa para 100 km.
+- **Altitude e velocidade: valor atual e máximos do voo** (22/12/2026): nos cartões de altitude e de
+  velocidade, mostrar o valor atual e também o máximo que a sonda atingiu durante o voo.
 
 ## Resolvido
 

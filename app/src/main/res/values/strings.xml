@@ -209,5 +209,5 @@
     <string name="units_vspeed_label">VERTICAL SPEED</string>
     <string name="peak_max">max %1$s</string>
     <string name="peak_min">min %1$s</string>
-    <string name="unit_kn">Knots (kn)</string>
+    <string name="unit_kn">Knots (kt)</string>
 </resources>

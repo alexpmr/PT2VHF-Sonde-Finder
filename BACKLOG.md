@@ -11,12 +11,12 @@ Itens relatados em testes. Registrar aqui; implementar quando o mantenedor pedir
 
 ## Resolvido
 
-- **v1.13.5** — Altitude e velocidade com o valor atual e o máximo do voo (pedido em 22/12/2026), e ajustes de
+- **v1.13.6** (a 1.13.5 foi gerada para teste e não publicada) — Altitude e velocidade com o valor atual e o máximo do voo (pedido em 22/12/2026), e ajustes de
   unidade relatados em 23/12/2026: abaixo da altitude e da velocidade horizontal aparece o máximo do voo, e abaixo
   da temperatura a mínima, na unidade escolhida em Configurações (`FlightLogic.peaks`, a partir da trilha; sem
   trilha a linha não aparece). O cartão de temperatura não repete mais o valor na outra unidade (era lido como
-  "mínima em °F"). Velocidade vertical em m/s ou nós, escolhida em Configurações (`Format.vSpeedText`).
-- **v1.13.4** (não publicada: saiu junto com a 1.13.5) — Pouso previsto não aparecia mais (relatado em 22/12/2026): o SondeHub passou a responder 403 a
+  "mínima em °F"). Velocidade vertical em m/s ou nós, escolhida em Configurações (`Format.vSpeedText`). Sigla de nós corrigida de kn para kt (23/12/2026).
+- **v1.13.4** (não publicada: saiu junto com a 1.13.6) — Pouso previsto não aparecia mais (relatado em 22/12/2026): o SondeHub passou a responder 403 a
   `GET /predictions` para aplicativos de terceiros. A previsão passa a vir pelo canal ao vivo do SondeHub (MQTT
   sobre WebSocket, um tópico por sonda: a da tela e as que o alarme de pouso acompanha; `PredictionFeed` e `Mqtt`,
   com testes). Voo encerrado: último pouso previsto do resumo do voo, pedido uma vez por sonda. O alarme de pouso

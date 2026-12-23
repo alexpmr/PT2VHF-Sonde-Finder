@@ -207,5 +207,5 @@
     <string name="units_vspeed_label">VITESSE VERTICALE</string>
     <string name="peak_max">max %1$s</string>
     <string name="peak_min">min %1$s</string>
-    <string name="unit_kn">Nœuds (kn)</string>
+    <string name="unit_kn">Nœuds (kt)</string>
 </resources>

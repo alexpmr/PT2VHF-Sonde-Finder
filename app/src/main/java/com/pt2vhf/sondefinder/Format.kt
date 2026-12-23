@@ -22,12 +22,12 @@ object Format {
         else String.format(l, if (fahrenheit) "%.1f °F" else "%.1f °C", Units.temp(c, fahrenheit)).replace("-", "−")
 
     fun speedText(ms: Double, unit: Int, l: Locale = Locale.getDefault()): String = if (ms.isNaN()) "—"
-        else String.format(l, when (unit) { Units.MS -> "%.1f m/s"; Units.KN -> "%.0f kn"; else -> "%.0f km/h" },
+        else String.format(l, when (unit) { Units.MS -> "%.1f m/s"; Units.KN -> "%.0f kt"; else -> "%.0f km/h" },
             Units.speed(ms, unit))
 
     /** Vertical speed with its sign, in m/s or in knots ([Units.KN]); always one decimal. */
     fun vSpeedText(ms: Double, unit: Int, l: Locale = Locale.getDefault()): String = if (ms.isNaN()) "—"
-        else (if (unit == Units.KN) String.format(l, "%+.1f\u00A0kn", Units.speed(ms, Units.KN))
+        else (if (unit == Units.KN) String.format(l, "%+.1f\u00A0kt", Units.speed(ms, Units.KN))
               else String.format(l, "%+.1f\u00A0m/s", ms)).replace("-", "−")
 
     /** hPa; very small values (stratosphere) keep two decimals. */

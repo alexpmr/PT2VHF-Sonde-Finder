@@ -208,5 +208,5 @@
     <string name="units_vspeed_label">PRĘDKOŚĆ PIONOWA</string>
     <string name="peak_max">maks. %1$s</string>
     <string name="peak_min">min. %1$s</string>
-    <string name="unit_kn">Węzły (kn)</string>
+    <string name="unit_kn">Węzły (kt)</string>
 </resources>

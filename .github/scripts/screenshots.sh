@@ -47,6 +47,8 @@ start() {
   for i in $(seq 1 8); do fix; sleep 4; done   # splash, GPS fix, SondeHub data, map tiles
 }
 
+shot() { sleep 3; anr; adb exec-out screencap -p > "shots/$1.png"; }
+
 # the emulator's own launcher sometimes stops answering: its dialog covers the app, tap "Wait"
 anr() {
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null
@@ -57,10 +59,9 @@ anr() {
   sleep 2
 }
 
-shot() { sleep 3; anr; adb exec-out screencap -p > "shots/$1.png"; }
-
 # tap the centre of a view found by resource id (uiautomator dump)
 tap() {
+  anr
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null
   b=$(adb shell cat /sdcard/ui.xml | grep -o "resource-id=\"$PKG:id/$1\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)
   [ -z "$b" ] && { echo "view $1 not found"; return 1; }

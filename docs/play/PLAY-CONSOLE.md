@@ -82,6 +82,22 @@ Sonde data: SondeHub (sondehub.org). Map: © OpenStreetMap contributors, OpenFre
 5. Primeiro AAB assinado com a chave de upload: enviado manualmente nesta faixa; depois, pelo GitHub Actions.
 6. Conta pessoal recente: 12 testadores por 14 dias antes de pedir produção.
 
+## Envio pelo GitHub Actions
+
+Em **Actions › Signed AAB for Google Play › Run workflow** (branch `main`), o fluxo `play-bundle.yml` roda os testes,
+assina o AAB da variante `play` com a chave de upload e confere pacote, versão, API, permissões e certificado.
+Com a faixa `none` ele só gera o artefato `PT2VHF-Sonde-Finder-Google-Play-AAB`; com `internal` ele também lança a
+versão no teste interno.
+
+- As notas vêm das seções "Notas para o Google Play (pt-BR)" e "Google Play notes (en-US)" de
+  `docs/release-notes.md` (até 500 caracteres cada).
+- O `versionCode` precisa ser novo. Se o Play já tem esse código, o arquivo não é reenviado e só a faixa muda.
+- Acesso: conta de serviço `play-publisher@sdr-tool-play.iam.gserviceaccount.com` (projeto `sdr-tool-play`), sem
+  arquivo de chave. O GitHub recebe um acesso temporário por OIDC pelo provedor `sonde-finder` do pool `github`, que
+  só aceita este repositório na branch `main`. No Play Console a conta vê este app e lança em faixas de teste; ela
+  não publica em produção.
+- O teste fechado ("Testadores") continua sendo enviado pelo Play Console.
+
 ## Roteiro para o Claude Desktop (Claude no Chrome)
 
 > Abra a Play Console (play.google.com/console) na conta do PT2VHF e crie o app "PT2VHF Sonde Finder"

@@ -9,8 +9,10 @@ android {
         applicationId = "com.pt2vhf.sondefinder"
         minSdk = 26
         targetSdk = 36
-        versionCode = 27
-        versionName = "1.13.7"
+        versionCode = 28
+        versionName = "1.13.8"
+        // Day this build was made (Brasília time), shown after the version in the title and in About.
+        buildConfigField("String", "BUILD_DATE", "\"${java.time.LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo"))}\"")
         // Real phones only (ARM); x86 builds exist only for emulators and double the APK size.
         // -Pemulator (screenshot workflow only) keeps the x86_64 libraries for the CI emulator.
         if (!project.hasProperty("emulator")) ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }

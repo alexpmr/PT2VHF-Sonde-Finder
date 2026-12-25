@@ -1,8 +1,8 @@
 {
   ".github/scripts/screenshots.sh": {
-    "mtime": 1798024030.6278858,
-    "seen": 1798024795.0484455,
-    "ast_hash": "4b10cb344d7e59a139f74e6bada6ba1f",
+    "mtime": 1798171293.6279063,
+    "seen": 1798171296.192321,
+    "ast_hash": "06f8d64e4f42ec43cf600c736ee4adff",
     "semantic_hash": ""
   },
   ".github/workflows/build-apk.yml": {
@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "app/build.gradle.kts": {
-    "mtime": 1798026201.1092815,
-    "seen": 1798026254.9076588,
-    "ast_hash": "f0f3d2817c39f83747c00334bb7a780f",
+    "mtime": 1798171261.7160902,
+    "seen": 1798171296.192321,
+    "ast_hash": "c5920a3d4f1e5c0837c0a79e33889b19",
     "semantic_hash": ""
   },
   "app/src/github/java/com/pt2vhf/sondefinder/StoreUpdate.kt": {
@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/pt2vhf/sondefinder/MainActivity.kt": {
-    "mtime": 1798026201.1062877,
-    "seen": 1798026254.9076588,
-    "ast_hash": "ba0d1a8452fa4ad6262d77d98600627f",
+    "mtime": 1798171261.7202046,
+    "seen": 1798171296.192321,
+    "ast_hash": "205647015c8f57266fd5e688eec04bfd",
     "semantic_hash": ""
   },
   "app/src/main/java/com/pt2vhf/sondefinder/Places.kt": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/pt2vhf/sondefinder/UpdateManager.kt": {
-    "mtime": 1797968129.3291893,
-    "seen": 1797968289.133477,
-    "ast_hash": "0a89cadeae941c311228d9a9bfc4f9ea",
+    "mtime": 1798171261.7192082,
+    "seen": 1798171296.192321,
+    "ast_hash": "d876d6bb39635e6f313a14c55bd6c75a",
     "semantic_hash": ""
   },
   "app/src/main/java/com/pt2vhf/sondefinder/UsagePing.kt": {
@@ -108,10 +108,10 @@
     "semantic_hash": "8eb0995f9244269f9e61743c82948b5a"
   },
   "app/src/test/java/com/pt2vhf/sondefinder/UnitsTest.kt": {
-    "mtime": 1797968129.3570364,
-    "seen": 1797968289.133477,
-    "ast_hash": "0807f8bba4be9934248ea4ca924e92f4",
-    "semantic_hash": "0807f8bba4be9934248ea4ca924e92f4"
+    "mtime": 1798171261.7368333,
+    "seen": 1798171296.192321,
+    "ast_hash": "5e45ec79e1784fd44ca1efd7a441a65f",
+    "semantic_hash": ""
   },
   "build.gradle.kts": {
     "mtime": 1797968129.3570364,
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "docs/release-notes.md": {
-    "mtime": 1798026252.8828158,
-    "seen": 1798026254.9076588,
-    "ast_hash": "2186fed8eecd31b001ac2155af7b1c56",
+    "mtime": 1798171261.7242053,
+    "seen": 1798171296.192321,
+    "ast_hash": "7e26730167206d2a15848dbb28964635",
     "semantic_hash": ""
   },
   "app/src/main/java/com/pt2vhf/sondefinder/Detector.kt": {
@@ -162,15 +162,15 @@
     "semantic_hash": ""
   },
   "app/src/main/java/com/pt2vhf/sondefinder/Dialogs.kt": {
-    "mtime": 1798022989.070963,
-    "seen": 1798023063.1303067,
-    "ast_hash": "2118e4b8eee4681b737fb513d0483dbd",
+    "mtime": 1798171261.7212062,
+    "seen": 1798171296.192321,
+    "ast_hash": "177d4524bd9c85240336f65fbd785fa7",
     "semantic_hash": ""
   },
   "app/src/main/java/com/pt2vhf/sondefinder/Format.kt": {
-    "mtime": 1798024735.14329,
-    "seen": 1798024795.0484455,
-    "ast_hash": "5c26a939100b224cd75e710327777b7b",
+    "mtime": 1798171261.7182083,
+    "seen": 1798171296.192321,
+    "ast_hash": "281bf6eb338f720091f156f10f627c5a",
     "semantic_hash": ""
   },
   "app/src/main/java/com/pt2vhf/sondefinder/HeadingTracker.kt": {

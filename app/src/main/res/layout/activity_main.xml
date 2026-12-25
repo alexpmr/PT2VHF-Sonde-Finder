@@ -32,7 +32,7 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <!-- "PT2VHF Sonde Finder 1.11.0" (version filled in by MainActivity) -->
+            <!-- "PT2VHF Sonde Finder 1.11.0 (25/12/2026)" (version and build day filled in by MainActivity) -->
             <TextView
                 android:id="@+id/appTitle"
                 android:layout_width="wrap_content"

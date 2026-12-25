@@ -78,6 +78,7 @@ tap navMap; sleep 2
 tap btnList && shot 03-lista; adb shell input keyevent KEYCODE_BACK
 tap btnSettings && shot 04-configuracoes; adb shell input keyevent KEYCODE_BACK
 tap btnFilter && shot 05-filtro; adb shell input keyevent KEYCODE_BACK
+tap btnAbout && shot 07-sobre; adb shell input keyevent KEYCODE_BACK
 
 prefs satellite true
 start

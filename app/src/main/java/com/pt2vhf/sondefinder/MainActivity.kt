@@ -823,10 +823,12 @@ class MainActivity : Activity(), LocationListener {
             .putString("mapStyle", style).putInt("mapBrightness", mapBrightness).apply()
     }
 
-    /** Top bar: "PT2VHF Sonde Finder <version>", version in a lighter tone. */
+    /** Top bar: "PT2VHF Sonde Finder <version> (<build day>)", version in a lighter tone, day in a smaller font. */
     private fun showTitle() {
         val name = "PT2VHF Sonde Finder"
-        val t = android.text.SpannableString("$name ${UpdateManager.installedVersion(this)}")
+        val day = UpdateManager.builtOn()
+        val t = android.text.SpannableString("$name ${UpdateManager.installedVersion(this)} $day")
+        t.setSpan(android.text.style.RelativeSizeSpan(0.8f), t.length - day.length, t.length, 0)
         t.setSpan(android.text.style.ForegroundColorSpan(MUTED), name.length, t.length, 0)
         t.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.NORMAL), name.length, t.length, 0)
         findViewById<TextView>(R.id.appTitle).text = t

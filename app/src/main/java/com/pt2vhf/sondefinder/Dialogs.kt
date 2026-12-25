@@ -229,7 +229,11 @@ object Dialogs {
             setPadding((22 * d).toInt(), (10 * d).toInt(), (22 * d).toInt(), 0)
         }
         box.addView(TextView(a).apply {
-            text = a.getString(R.string.about_msg, UpdateManager.installedVersion(a))
+            val day = UpdateManager.builtOn() // smaller font, after the version
+            val msg = android.text.SpannableString(a.getString(R.string.about_msg, "${UpdateManager.installedVersion(a)} $day"))
+            val at = msg.indexOf(day)
+            if (at >= 0) msg.setSpan(android.text.style.RelativeSizeSpan(0.8f), at, at + day.length, 0)
+            text = msg
             setTextColor(MainActivity.WHITE); textSize = 15f
         })
         box.addView(CheckBox(a).apply {

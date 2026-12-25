@@ -9,6 +9,12 @@ import kotlin.math.roundToInt
  * Number and unit are joined by a no-break space, so "1.075 m" never splits across lines.
  */
 object Format {
+    /** Build day ("2026-12-25") as a short date in the phone's language: 25/12/2026, 12/25/26, 25.12.26. */
+    fun buildDate(iso: String, l: Locale = Locale.getDefault()): String = try {
+        java.time.LocalDate.parse(iso).format(
+            java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.SHORT).withLocale(l))
+    } catch (_: Exception) { iso }
+
     /** Number and unit apart: the compass screen shows them in different sizes. */
     fun distParts(m: Double, l: Locale = Locale.getDefault()): Pair<String, String> =
         if (m < 1000) Pair(String.format(l, "%.0f", m), "m")

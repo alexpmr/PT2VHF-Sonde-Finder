@@ -32,6 +32,9 @@ object UpdateManager {
         a.packageManager.getPackageInfo(a.packageName, 0).versionName ?: "0.0.0"
     } catch (_: Exception) { "0.0.0" }
 
+    /** "(25/12/2026)": the day this build was made, shown in a smaller font after the version. */
+    fun builtOn(): String = "(${Format.buildDate(BuildConfig.BUILD_DATE)})"
+
     private fun parse(v: String): List<Int>? =
         Regex("^v?(\\d+)\\.(\\d+)\\.(\\d+)$").matchEntire(v.trim())?.groupValues?.drop(1)?.map { it.toInt() }
 

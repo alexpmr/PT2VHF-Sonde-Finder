@@ -1,6 +1,6 @@
 package com.pt2vhf.sondefinder
 
-/** Display units chosen in Settings (altitude m/ft, temperature °C/°F, speed km/h, m/s or knots). Data stays metric. */
+/** Display units chosen in Settings (altitude m/ft, temperature °C/°F, speed km/h, m/s or knots; vertical speed m/s or knots). Data stays metric. */
 object Units {
     const val FT_PER_M = 3.28084
     const val KMH = 0; const val MS = 1; const val KN = 2 // speed units, as saved in Settings

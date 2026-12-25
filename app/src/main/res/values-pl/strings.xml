@@ -205,5 +205,11 @@
     <string name="height_toast">Wysokość nad ziemią w przewidywanym miejscu lądowania (bez prognozy: nad Twoją wysokością). Dotknij ponownie, aby zobaczyć wysokość n.p.m.</string>
     <string name="altitude_toast">Wysokość nad poziomem morza. Dotknij ponownie, aby zobaczyć wysokość nad ziemią.</string>
     <string name="units_speed_label">PRĘDKOŚĆ POZIOMA</string>
-    <string name="unit_kn">Węzły (kn)</string>
+    <string name="units_vspeed_label">PRĘDKOŚĆ PIONOWA</string>
+    <string name="peak_max">maks. %1$s</string>
+    <string name="peak_min">min. %1$s</string>
+    <string name="unit_kn">Węzły (kt)</string>
+    <string name="rate_limited">Pauza do %1$s</string>
+    <string name="rate_limited_sondehub">limit zapytań SondeHub: wznowienie o %1$s</string>
+    <string name="rate_limited_toast">SondeHub ograniczył zapytania z tej sieci. Lista zostanie pobrana ponownie o %1$s; sonda na ekranie jest dalej aktualizowana kanałem na żywo.</string>
 </resources>

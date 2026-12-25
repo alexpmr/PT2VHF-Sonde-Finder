@@ -203,5 +203,11 @@
     <string name="height_toast">Höhe über dem Boden am vorhergesagten Landepunkt (ohne Vorhersage: über deiner eigenen Höhe). Erneut tippen für die Höhe über dem Meer.</string>
     <string name="altitude_toast">Höhe über dem Meeresspiegel. Erneut tippen für die Höhe über dem Boden.</string>
     <string name="units_speed_label">HORIZONTALGESCHWINDIGKEIT</string>
-    <string name="unit_kn">Knoten (kn)</string>
+    <string name="units_vspeed_label">VERTIKALGESCHWINDIGKEIT</string>
+    <string name="peak_max">max. %1$s</string>
+    <string name="peak_min">min. %1$s</string>
+    <string name="unit_kn">Knoten (kt)</string>
+    <string name="rate_limited">Pause bis %1$s</string>
+    <string name="rate_limited_sondehub">SondeHub-Abfragelimit: weiter um %1$s</string>
+    <string name="rate_limited_toast">SondeHub hat die Abfragen aus diesem Netz begrenzt. Die Liste wird um %1$s wieder abgefragt; die angezeigte Sonde läuft über den Live-Feed weiter.</string>
 </resources>

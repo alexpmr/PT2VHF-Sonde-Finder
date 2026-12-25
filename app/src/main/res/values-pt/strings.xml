@@ -204,5 +204,11 @@
     <string name="height_toast">Altura acima do solo no pouso previsto (sem previsão: acima da sua altitude). Toque de novo para a altitude.</string>
     <string name="altitude_toast">Altitude acima do nível do mar. Toque de novo para a altura acima do solo.</string>
     <string name="units_speed_label">VELOCIDADE HORIZONTAL</string>
-    <string name="unit_kn">Nós (kn)</string>
+    <string name="units_vspeed_label">VELOCIDADE VERTICAL</string>
+    <string name="peak_max">máx %1$s</string>
+    <string name="peak_min">mín %1$s</string>
+    <string name="unit_kn">Nós (kt)</string>
+    <string name="rate_limited">Pausa até %1$s</string>
+    <string name="rate_limited_sondehub">limite de consultas do SondeHub: volta às %1$s</string>
+    <string name="rate_limited_toast">O SondeHub limitou as consultas desta rede. A lista volta a ser consultada às %1$s; a sonda na tela segue pelo canal ao vivo.</string>
 </resources>

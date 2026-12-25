@@ -206,5 +206,11 @@
     <string name="height_toast">Height above the ground at the predicted landing (without a prediction: above your own altitude). Tap again for altitude.</string>
     <string name="altitude_toast">Altitude above sea level. Tap again for height above the ground.</string>
     <string name="units_speed_label">HORIZONTAL SPEED</string>
-    <string name="unit_kn">Knots (kn)</string>
+    <string name="units_vspeed_label">VERTICAL SPEED</string>
+    <string name="peak_max">max %1$s</string>
+    <string name="peak_min">min %1$s</string>
+    <string name="unit_kn">Knots (kt)</string>
+    <string name="rate_limited">Paused until %1$s</string>
+    <string name="rate_limited_sondehub">SondeHub request limit: back at %1$s</string>
+    <string name="rate_limited_toast">SondeHub limited the requests from this network. The list is asked again at %1$s; the sonde on screen keeps updating by the live feed.</string>
 </resources>

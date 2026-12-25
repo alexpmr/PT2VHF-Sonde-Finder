@@ -9,6 +9,12 @@ import kotlin.math.roundToInt
  * Number and unit are joined by a no-break space, so "1.075 m" never splits across lines.
  */
 object Format {
+    /** Build day ("2026-12-25") as a short date in the phone's language: 25/12/2026, 12/25/26, 25.12.26. */
+    fun buildDate(iso: String, l: Locale = Locale.getDefault()): String = try {
+        java.time.LocalDate.parse(iso).format(
+            java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.SHORT).withLocale(l))
+    } catch (_: Exception) { iso }
+
     /** Number and unit apart: the compass screen shows them in different sizes. */
     fun distParts(m: Double, l: Locale = Locale.getDefault()): Pair<String, String> =
         if (m < 1000) Pair(String.format(l, "%.0f", m), "m")
@@ -22,8 +28,13 @@ object Format {
         else String.format(l, if (fahrenheit) "%.1f °F" else "%.1f °C", Units.temp(c, fahrenheit)).replace("-", "−")
 
     fun speedText(ms: Double, unit: Int, l: Locale = Locale.getDefault()): String = if (ms.isNaN()) "—"
-        else String.format(l, when (unit) { Units.MS -> "%.1f m/s"; Units.KN -> "%.0f kn"; else -> "%.0f km/h" },
+        else String.format(l, when (unit) { Units.MS -> "%.1f m/s"; Units.KN -> "%.0f kt"; else -> "%.0f km/h" },
             Units.speed(ms, unit))
+
+    /** Vertical speed with its sign, in m/s or in knots ([Units.KN]); always one decimal. */
+    fun vSpeedText(ms: Double, unit: Int, l: Locale = Locale.getDefault()): String = if (ms.isNaN()) "—"
+        else (if (unit == Units.KN) String.format(l, "%+.1f\u00A0kt", Units.speed(ms, Units.KN))
+              else String.format(l, "%+.1f\u00A0m/s", ms)).replace("-", "−")
 
     /** hPa; very small values (stratosphere) keep two decimals. */
     fun pressText(h: Double, l: Locale = Locale.getDefault()): String = if (h.isNaN() || h <= 0) "—"

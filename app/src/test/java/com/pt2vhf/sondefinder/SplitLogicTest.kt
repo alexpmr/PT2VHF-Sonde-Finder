@@ -78,6 +78,28 @@ class SondeFeedTest {
     private fun s(serial: String, t: Long, lat: Double = 0.0) =
         Sonde(serial, "RS41", lat, 0.0, 1000.0, Double.NaN, Double.NaN, Double.NaN, Double.NaN, t, "")
 
+    @Test fun predictionShownPrefersTheLiveFeed() {
+        val live = Prediction(listOf(Point(1.0, 1.0, 0.0, 10)))
+        val shown = Prediction(listOf(Point(2.0, 2.0, 0.0, 20)))
+        val looked = Prediction(listOf(Point(3.0, 3.0, 0.0, 0)))
+        assertEquals(live, SondeFeed.prediction(live, shown, looked))
+        // no feed message (flight over): what is on the screen stays; the one-time lookup only fills an empty card
+        assertEquals(shown, SondeFeed.prediction(null, shown, looked))
+        assertEquals(looked, SondeFeed.prediction(null, null, looked))
+        assertNull(SondeFeed.prediction(null, null, null))
+    }
+
+    @Test fun trackShownSurvivesAFailedRefresh() {
+        val fresh = listOf(Point(1.0, 1.0, 0.0, 10)); val shown = listOf(Point(2.0, 2.0, 0.0, 20))
+        val frames = listOf(Point(3.0, 3.0, 0.0, 30))
+        assertEquals(fresh, SondeFeed.track(fresh, shown, frames))
+        assertEquals(shown, SondeFeed.track(null, shown, frames))        // request failed
+        assertEquals(shown, SondeFeed.track(emptyList(), shown, frames)) // answer without points
+        assertEquals(frames, SondeFeed.track(emptyList(), emptyList(), frames)) // old flight: summary only
+        assertEquals(frames, SondeFeed.track(null, emptyList(), frames))
+        assertTrue(SondeFeed.track(null, emptyList(), null).isEmpty())
+    }
+
     @Test fun liveFrameWinsOverOlderArchive() {
         val hist = listOf(SondeHub.Flight(s("A", 100), null, emptyList()), SondeHub.Flight(s("B", 50), null, emptyList()))
         val merged = SondeFeed.merge(hist, listOf(s("A", 200), s("C", 10))).associateBy { it.serial }
@@ -115,14 +137,5 @@ class SondeFeedTest {
         assertEquals("12h", SondeFeed.trackDuration(3 * h))
         assertEquals("1d", SondeFeed.trackDuration(9 * h))
         assertEquals("3d", SondeFeed.trackDuration(21 * h))
-    }
-
-    @Test fun longWindowsPollSlowlyUnlessFlying() {
-        val now = 10_000_000L
-        val flying = listOf(s("A", now - 60_000))
-        val old = listOf(s("A", now - FlightLogic.LIVE_MS - 1))
-        assertEquals(SondeFeed.POLL_MS, SondeFeed.pollInterval(12, old, now))
-        assertEquals(120_000L, SondeFeed.pollInterval(48, old, now))
-        assertEquals(SondeFeed.POLL_MS, SondeFeed.pollInterval(48, flying, now))
     }
 }

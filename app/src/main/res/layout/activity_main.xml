@@ -37,7 +37,7 @@
                 android:id="@+id/appTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxLines="2"
+                android:maxLines="3"
                 android:text="PT2VHF Sonde Finder"
                 android:textColor="@color/text"
                 android:textSize="15sp"

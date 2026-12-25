@@ -1,24 +1,24 @@
 # Graph Report - sf-raio  (2026-12-25)
 
 ## Corpus Check
-- 49 files · ~31,539 words
+- 49 files · ~31,543 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 57 file(s) not represented in the graph (top: .xml 50, (none) 3, .properties 2)
 - WARNING: 57 of 106 files seen (54%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 873 nodes · 1759 edges · 36 communities (18 shown, 18 thin omitted)
+- 875 nodes · 1761 edges · 51 communities (27 shown, 24 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 45 edges (avg confidence: 0.87)
 - Token cost: 117,139 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f0cab31e`
+- Built from commit: `0be31ef6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Tela principal e dados
-- MainActivity.kt
+- play/java/com/pt2vhf/sondefinder/StoreUpdate.kt
 - Documentação e backlog
 - Lógica de voo e alarme
 - SondeHub
@@ -26,12 +26,12 @@
 - Test
 - Build e assinatura no CI
 - PlaceCache
-- UpdateManager.kt
+- UpdateManager
 - HeadingTracker
 - Dialogs.kt
 - with
 - Script de screenshots
-- CompassView.kt
+- UpdateManager.kt
 - Atualização (versão do site)
 - PredictionFeed
 - MqttTest
@@ -41,8 +41,22 @@
 - SondeMap
 - Kind
 - with
-- PeaksAndVerticalSpeedTest
+- Test
 - play_upload.py
+- .about
+- SplashActivity.kt
+- track
+- upload
+- bundle
+- screenshots.yml
+- env
+- play-bundle.yml
+- check_bundle.sh script
+- env
+- steps
+- lat
+- units
+- window
 
 ## God Nodes (most connected - your core abstractions)
 1. `MainActivity` - 90 edges
@@ -76,11 +90,7 @@
 - **Google Play store rollout (listing, data safety, closed test, upload key)** — docs_play_play_console_store_listing, docs_play_play_console_data_safety, docs_play_play_console_closed_test, docs_play_play_console_upload_key, backlog_play_1_12_0_rollout, docs_release_notes_google_play_notes [INFERRED 0.85]
 - **Signed release distribution pipeline (Actions -> site OTA / Play)** — readme_build_apk_workflow, readme_permanent_signing_key, readme_sync_sonde_release_workflow, readme_site_ota_update, readme_play_in_app_updates, backlog_github_play_flavors [INFERRED 0.85]
 
-## Communities (36 total, 18 thin omitted)
-
-### Community 1 - "MainActivity.kt"
-Cohesion: 0.05
-Nodes (4): SplashActivity, TesterInvite, StoreUpdate, InstallStateUpdatedListener
+## Communities (51 total, 24 thin omitted)
 
 ### Community 2 - "Documentação e backlog"
 Cohesion: 0.06
@@ -95,36 +105,28 @@ Cohesion: 0.05
 Nodes (16): Peaks, SondeFeed, Detail, Query, Result, Point, Prediction, Recovery (+8 more)
 
 ### Community 7 - "inputs"
-Cohesion: 0.05
-Nodes (33): jobs, name, on, pull_request, push, workflow_dispatch, branches, lat (+25 more)
+Cohesion: 0.18
+Nodes (11): lon, radius, wait, default, description, workflow_dispatch, default, description (+3 more)
 
 ### Community 8 - "Test"
-Cohesion: 0.07
-Nodes (7): RadiusScale, Units, LandingAlarmTest, RadiusScaleTest, BuildDateTest, PlacesJoinTest, UnitsTest
+Cohesion: 0.05
+Nodes (10): Places, RadiusScale, Units, LandingAlarmTest, PeaksAndVerticalSpeedTest, RadiusScaleTest, SpeedAndHeightTest, BuildDateTest (+2 more)
 
 ### Community 9 - "Build e assinatura no CI"
-Cohesion: 0.09
-Nodes (22): env, permissions, runs-on, steps, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD (+14 more)
+Cohesion: 0.07
+Nodes (29): env, permissions, runs-on, steps, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD (+21 more)
 
 ### Community 10 - "PlaceCache"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (4): Detector, PlaceCache, ScreenAlarm, DetectorTest
 
-### Community 11 - "UpdateManager.kt"
-Cohesion: 0.12
-Nodes (4): Places, UpdateManager, Pkg, UsagePing
-
-### Community 12 - "HeadingTracker"
-Cohesion: 0.08
-Nodes (3): Bearing, HeadingTracker, BearingTest
-
 ### Community 13 - "Dialogs.kt"
-Cohesion: 0.15
-Nodes (4): Dialogs, OnSeekBarChangeListener, OnSeekBarChangeListener, Settings
+Cohesion: 0.07
+Nodes (6): CompassView, Dialogs, OnSeekBarChangeListener, OnSeekBarChangeListener, Settings, SondeIcons
 
 ### Community 14 - "with"
-Cohesion: 0.05
-Nodes (48): env, outputs, runs-on, steps, timeout-minutes, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, ANDROID_KEYSTORE_BASE64 (+40 more)
+Cohesion: 0.09
+Nodes (26): steps, ANDROID_KEYSTORE_BASE64, CODE, PLAY_TOKEN, TRACK, VERSION, env, id (+18 more)
 
 ### Community 15 - "Script de screenshots"
 Cohesion: 0.50
@@ -139,41 +141,89 @@ Cohesion: 0.20
 Nodes (9): Phase, DOWN, NONE, UP, Kind, LIVE, OLD, RECOVERED (+1 more)
 
 ### Community 31 - "with"
-Cohesion: 0.09
-Nodes (23): LAT, LON, RADIUS, UNITS, WAIT, WINDOW, steps, env (+15 more)
+Cohesion: 0.17
+Nodes (12): with, api-level, arch, disable-animations, distribution, emulator-options, java-version, name (+4 more)
 
-### Community 32 - "PeaksAndVerticalSpeedTest"
-Cohesion: 0.10
-Nodes (4): Format, PeaksAndVerticalSpeedTest, SpeedAndHeightTest, FormatTest
+### Community 32 - "Test"
+Cohesion: 0.12
+Nodes (4): Bearing, Format, BearingTest, FormatTest
 
 ### Community 34 - "play_upload.py"
-Cohesion: 0.09
-Nodes (18): expect(), gradle(), manifest(), check_bundle.sh script, call(), main(), play_notes(), concurrency (+10 more)
+Cohesion: 0.26
+Nodes (3): call(), main(), play_notes()
+
+### Community 37 - "track"
+Cohesion: 0.25
+Nodes (8): track, on, workflow_dispatch, default, description, options, type, inputs
+
+### Community 38 - "upload"
+Cohesion: 0.25
+Nodes (8): upload, id-token, if, name, needs, permissions, runs-on, timeout-minutes
+
+### Community 39 - "bundle"
+Cohesion: 0.29
+Nodes (7): outputs, runs-on, timeout-minutes, jobs, bundle, code, version
+
+### Community 40 - "screenshots.yml"
+Cohesion: 0.29
+Nodes (6): jobs, shots, name, on, runs-on, timeout-minutes
+
+### Community 41 - "env"
+Cohesion: 0.29
+Nodes (7): LAT, LON, RADIUS, UNITS, WAIT, WINDOW, env
+
+### Community 42 - "play-bundle.yml"
+Cohesion: 0.33
+Nodes (5): concurrency, group, name, permissions, contents
+
+### Community 43 - "check_bundle.sh script"
+Cohesion: 0.70
+Nodes (4): expect(), gradle(), manifest(), check_bundle.sh script
+
+### Community 44 - "env"
+Cohesion: 0.40
+Nodes (5): env, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, ANDROID_KEYSTORE_PASSWORD, EXPECTED_CERT_SHA256
+
+### Community 45 - "steps"
+Cohesion: 0.50
+Nodes (4): steps, name, run, uses
+
+### Community 48 - "lat"
+Cohesion: 0.67
+Nodes (3): lat, default, description
+
+### Community 49 - "units"
+Cohesion: 0.67
+Nodes (3): units, default, description
+
+### Community 50 - "window"
+Cohesion: 0.67
+Nodes (3): window, default, description
 
 ## Ambiguous Edges - Review These
 - `Store listing (name, short/full descriptions pt-BR and en-US)` → `Radius and time-window filter`  [AMBIGUOUS]
   docs/play/PLAY-CONSOLE.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **18 isolated node(s):** `LIVE`, `OLD`, `RECOVERED`, `DOWN`, `NONE` (+13 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 207 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **18 isolated node(s):** `DOWN`, `NONE`, `UP`, `LIVE`, `OLD` (+13 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 208 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `MainActivity` connect `Tela principal e dados` to `MainActivity.kt`, `SondeHub`, `PlaceCache`, `HeadingTracker`, `.onLowMemory`, `CompassView.kt`, `PredictionFeed`, `SondeMap`, `.onStart`, `.onStop`?**
-  _High betweenness centrality (0.283) - this node is a cross-community bridge._
+- **Why does `MainActivity` connect `Tela principal e dados` to `MainActivity.kt`, `Lógica de voo e alarme`, `SondeHub`, `PlaceCache`, `HeadingTracker`, `Dialogs.kt`, `.onLowMemory`, `PredictionFeed`, `SondeMap`, `.onStart`, `.onStop`?**
+  _High betweenness centrality (0.282) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `Sonde` (e.g. with `.sonde()` and `.partialFramesKeepWhatWasKnown()`) actually correct?**
   _`Sonde` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `LIVE`, `OLD`, `RECOVERED` to the rest of the system?**
+- **What connects `DOWN`, `NONE`, `UP` to the rest of the system?**
   _18 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Tela principal e dados` be split into smaller, more focused modules?**
   _Cohesion score 0.06393606393606394 - nodes in this community are weakly interconnected._
-- **Why does `SondeMap` connect `SondeMap` to `Tela principal e dados`, `.symbols`, `MainActivity.kt`, `.applyBrightness`, `Camadas do mapa (MapLibre)`, `PlaceCache`, `HeadingTracker`, `.onLowMemory`, `.apply`, `Kind`, `.onStart`, `.onStop`?**
+- **Why does `SondeMap` connect `SondeMap` to `Tela principal e dados`, `.onStyle`, `MainActivity.kt`, `Camadas do mapa (MapLibre)`, `PlaceCache`, `HeadingTracker`, `.onLowMemory`, `.apply`, `Kind`, `.onStart`, `.onStop`?**
   _High betweenness centrality (0.081) - this node is a cross-community bridge._
-- **Should `MainActivity.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.05079825834542816 - nodes in this community are weakly interconnected._
+- **Should `Documentação e backlog` be split into smaller, more focused modules?**
+  _Cohesion score 0.05507246376811594 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

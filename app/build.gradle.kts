@@ -1,3 +1,6 @@
+import java.time.LocalDate
+import java.time.ZoneId
+
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 // Permanent release key (same variables as PT2VHF Speed Alert). Without it, local builds
 // fall back to the debug key, which cannot update an APK signed with the release key.
@@ -12,7 +15,7 @@ android {
         versionCode = 28
         versionName = "1.13.8"
         // Day this build was made (Brasília time), shown after the version in the title and in About.
-        buildConfigField("String", "BUILD_DATE", "\"${java.time.LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo"))}\"")
+        buildConfigField("String", "BUILD_DATE", "\"${LocalDate.now(ZoneId.of("America/Sao_Paulo"))}\"")
         // Real phones only (ARM); x86 builds exist only for emulators and double the APK size.
         // -Pemulator (screenshot workflow only) keeps the x86_64 libraries for the CI emulator.
         if (!project.hasProperty("emulator")) ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }

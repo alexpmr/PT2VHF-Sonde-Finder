@@ -1,15 +1,21 @@
 name: Signed AAB for Google Play
-# Builds the play flavor, signs it with the upload key and, when asked, releases it on the internal testing track.
+# Builds the play flavor, signs it with the upload key and, when asked, sends it to Google Play:
+# "library" only stores the bundle in the app's library (no track changes, nothing reaches testers);
+# "internal" releases it on the internal testing track.
 # Google signs the installed app (Play App Signing). See docs/play/PLAY-CONSOLE.md.
 
 on:
   workflow_dispatch:
     inputs:
       track:
-        description: Send to Google Play (internal = internal testing)
+        description: Send to Google Play (library = store only, internal = internal testing)
         type: choice
-        options: [none, internal]
+        options: [none, library, internal]
         default: none
+      ref:
+        description: Branch to build (empty = the branch of this run). Only "library" takes a branch other than main.
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -31,7 +37,15 @@ jobs:
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
+      - name: Internal testing only takes main
+        if: inputs.track == 'internal' && inputs.ref != '' && inputs.ref != 'main'
+        run: |
+          echo "::error::The internal track only releases main. Use track=library for another branch."
+          exit 1
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -79,7 +93,8 @@ jobs:
   upload:
     name: Send to Google Play
     # Temporary access by OIDC: the service account has no key file.
-    # Google Cloud also refuses any repository other than this one and any branch other than main.
+    # Google Cloud also refuses any repository other than this one and any run started on a branch other than main.
+    # The script and the notes come from main, whatever branch the bundle was built from.
     if: inputs.track != 'none' && github.ref == 'refs/heads/main'
     needs: bundle
     runs-on: ubuntu-latest
@@ -104,7 +119,7 @@ jobs:
           access_token_lifetime: 900s
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
           create_credentials_file: false
-      - name: Release on the testing track
+      - name: Send to Google Play
         env:
           PLAY_TOKEN: ${{ steps.auth.outputs.access_token }}
           VERSION: ${{ needs.bundle.outputs.version }}

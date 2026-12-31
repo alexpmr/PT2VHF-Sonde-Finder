@@ -87,7 +87,11 @@ Sonde data: SondeHub (sondehub.org). Map: © OpenStreetMap contributors, OpenFre
 Em **Actions › Signed AAB for Google Play › Run workflow** (branch `main`), o fluxo `play-bundle.yml` roda os testes,
 assina o AAB da variante `play` com a chave de upload e confere pacote, versão, API, permissões e certificado.
 Com a faixa `none` ele só gera o artefato `PT2VHF-Sonde-Finder-Google-Play-AAB`; com `internal` ele também lança a
-versão no teste interno.
+versão no teste interno; com `library` ele só guarda o AAB na biblioteca do app, sem mexer em faixa nenhuma.
+
+O campo `ref` escolhe a branch a compilar (vazio = a branch em que o fluxo roda). Só `library` aceita uma branch
+diferente da `main`: é o caminho para levar ao Play o AAB de um PR sem escolher arquivo. Depois, no Play Console,
+em **Criar nova versão › Adicionar da biblioteca**, o pacote entra no rascunho da faixa desejada.
 
 - As notas vêm das seções "Notas para o Google Play (pt-BR)" e "Google Play notes (en-US)" de
   `docs/release-notes.md` (até 500 caracteres cada).
@@ -96,7 +100,8 @@ versão no teste interno.
   arquivo de chave. O GitHub recebe um acesso temporário por OIDC pelo provedor `sonde-finder` do pool `github`, que
   só aceita este repositório na branch `main`. No Play Console a conta vê este app e lança em faixas de teste; ela
   não publica em produção.
-- O teste fechado ("Testadores") continua sendo enviado pelo Play Console.
+- O teste fechado ("Testadores") continua sendo montado e enviado para revisão pelo Play Console; o fluxo só
+  entrega o pacote na biblioteca.
 
 ## Roteiro para o Claude Desktop (Claude no Chrome)
 

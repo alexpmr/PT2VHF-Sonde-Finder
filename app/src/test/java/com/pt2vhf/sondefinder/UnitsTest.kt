@@ -28,3 +28,10 @@ class PlacesJoinTest {
     @Test fun nothing() = org.junit.Assert.assertNull(Places.join(null, null, "", null))
     @Test fun sameDistrictAndCity() = assertEquals("Planaltina", Places.join(null, null, "Planaltina", "Planaltina"))
 }
+
+class BuildDateTest {
+    @Test fun brazil() = assertEquals("25/12/2026", Format.buildDate("2026-12-25", java.util.Locale("pt", "BR")))
+    @Test fun unitedStates() = assertEquals("12/25/26", Format.buildDate("2026-12-25", java.util.Locale.US))
+    @Test fun germany() = assertEquals("25.12.26", Format.buildDate("2026-12-25", java.util.Locale.GERMANY))
+    @Test fun unreadableDateIsShownAsIs() = assertEquals("hoje", Format.buildDate("hoje", java.util.Locale.US))
+}

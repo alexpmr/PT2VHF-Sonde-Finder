@@ -8,15 +8,31 @@ Itens relatados em testes. Registrar aqui; implementar quando o mantenedor pedir
   notificação fixa "alarme ativo") e retirado na 1.13.1, porque o Google Play só aceita esse tipo de serviço com uma
   declaração na Play Console que inclui um vídeo mostrando o uso. Depende do mantenedor gravar o vídeo e preencher a
   declaração; o código retirado está no commit `077834a`. Até lá o alarme funciona com o app aberto.
-- **Raio de busca até 200 km, padrão 100 km** (22/12/2026): aumentar o ajuste de distância do Filtro de 25 para
-  200 km (o pedido começou em 100 km e subiu para 200 km no mesmo dia) e passar o padrão para 100 km. Hoje o
-  limite e o padrão são 25 km (`MAX_RADIUS_KM` e `DEFAULT_RADIUS_KM` em `MainActivity.kt`; controle deslizante em
-  `Dialogs.filter`). A decidir na implementação: quem já tem 25 km gravado continua em 25 km ou passa para 100 km.
-- **Altitude e velocidade: valor atual e máximos do voo** (22/12/2026): nos cartões de altitude e de
-  velocidade, mostrar o valor atual e também o máximo que a sonda atingiu durante o voo.
 
 ## Resolvido
 
+- **v1.13.7** — "Sem conexão" (relatado em 23/12/2026): o SondeHub limitou as consultas da rede (HTTP 429) porque o
+  app pedia a lista a cada 5 s e a trilha a cada 30 s, e o SondeHub pede aos aplicativos que não consultem por tempo.
+  Agora a sonda na tela vem pelo canal ao vivo (tópico `sondes/<serial>`); a lista é pedida a cada 1 min com sonda em
+  voo e a cada 2 min sem; a trilha, uma vez e depois a cada 5 min só durante o voo; recuperações a cada 10 min; as
+  sondas em voo do alarme a cada 5 min. Quando o SondeHub recusa (429 ou 403), nada é pedido por 10 min e o selo
+  mostra "Pausa até HH:MM" (`SondeHub.Pause`). A lista continua sendo pedida por tempo porque o canal ao vivo não
+  tem "sondas perto de um lugar"; o tópico `sondes-new/#` permitiria trocar isso por avisos de sonda nova.
+
+- **v1.13.6** (a 1.13.5 foi gerada para teste e não publicada) — Altitude e velocidade com o valor atual e o máximo do voo (pedido em 22/12/2026), e ajustes de
+  unidade relatados em 23/12/2026: abaixo da altitude e da velocidade horizontal aparece o máximo do voo, e abaixo
+  da temperatura a mínima, na unidade escolhida em Configurações (`FlightLogic.peaks`, a partir da trilha; sem
+  trilha a linha não aparece). O cartão de temperatura não repete mais o valor na outra unidade (era lido como
+  "mínima em °F"). Velocidade vertical em m/s ou nós, escolhida em Configurações (`Format.vSpeedText`). Sigla de nós corrigida de kn para kt (23/12/2026).
+- **v1.13.4** (não publicada: saiu junto com a 1.13.6) — Pouso previsto não aparecia mais (relatado em 22/12/2026): o SondeHub passou a responder 403 a
+  `GET /predictions` para aplicativos de terceiros. A previsão passa a vir pelo canal ao vivo do SondeHub (MQTT
+  sobre WebSocket, um tópico por sonda: a da tela e as que o alarme de pouso acompanha; `PredictionFeed` e `Mqtt`,
+  com testes). Voo encerrado: último pouso previsto do resumo do voo, pedido uma vez por sonda. O alarme de pouso
+  usava a mesma previsão e também estava parado; voltou, com aviso cerca de um minuto depois de a sonda aparecer.
+- **v1.13.3** (não publicada: saiu junto com a 1.13.4) — Raio de busca do Filtro de 1 a 200 km, com padrão de 100 km (pedido em 22/12/2026; antes o
+  limite e o padrão eram 25 km). O controle deslizante para de 1 em 1 km até 25 km, de 5 em 5 até 100 km e de
+  10 em 10 até 200 km (`RadiusScale`, com testes). Quem já tinha um raio gravado continua com ele; o padrão novo
+  vale para quem nunca aplicou o Filtro.
 - **v1.13.2** — Pedidos do backlog: rumo pelo GPS em movimento por padrão (parado, continua a bússola do celular);
   botão **Ir até o pouso**, que abre o app de navegação (Google Maps, Waze...) no pouso previsto ou na última
   posição; **Compartilhar sonda** (última posição, pouso previsto, endereço e link do SondeHub); aviso no APK do site

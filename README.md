@@ -10,13 +10,14 @@ uma bússola com agulha estilo ADF aponta para a escolhida, com a distância emb
 
 - **Mapa** (MapLibre + OpenFreeMap/OpenStreetMap, tema escuro, ou **satélite** Esri World Imagery com nomes de lugares; nomes sempre de pé ao girar) com todas as sondas do filtro, sua posição, a trajetória e o pouso previsto da sonda selecionada.
 - **Fase do voo no mapa**: balão enquanto a sonda sobe, paraquedas enquanto desce (ponto quando parada ou sem sinal há mais de 10 min).
-- **Configurações** (⚙ no topo): altitude em metros ou pés, temperatura em °C ou °F, velocidade horizontal em km/h, m/s ou nós, tipo de mapa (inclusive satélite) e o alarme de pouso. Nome e versão no topo ("PT2VHF Sonde Finder 1.13.2").
+- **Configurações** (⚙ no topo): altitude em metros ou pés, temperatura em °C ou °F, velocidade horizontal em km/h, m/s ou nós (kt), velocidade vertical em m/s ou nós (kt), tipo de mapa (inclusive satélite) e o alarme de pouso. Nome e versão no topo ("PT2VHF Sonde Finder 1.13.6").
 - **Altitude × altura**: toque no cartão de altitude (mapa ou bússola) para alternar entre a altitude acima do nível do mar e a altura acima do solo (elevação do pouso previsto; sem previsão, a altitude do celular).
-- **Temperatura e pressão** do último pacote da sonda selecionada, no card do mapa ("—" quando a sonda não envia o dado); a temperatura aparece na unidade escolhida e, em letra menor, na outra.
+- **Temperatura e pressão** do último pacote da sonda selecionada, no card do mapa ("—" quando a sonda não envia o dado); a temperatura aparece na unidade escolhida em Configurações.
+- **Extremos do voo**: em letra menor, abaixo da altitude e da velocidade horizontal, o máximo do voo; abaixo da temperatura, a mínima. Vêm da trilha da sonda: sem trilha, a linha não aparece, e num voo antigo (sem trilha no SondeHub) só a altitude máxima é conhecida.
 - **Pouso**: enquanto a sonda cai, quanto falta ("~12 min"); depois de cair, o horário estimado do pouso ("~14:32"). **Local do pouso** com rua, bairro e cidade (Geocoder do Android; Nominatim/OpenStreetMap como reserva).
 - **Card do mapa recolhível**: toque na alça do card para ver mais mapa.
 - **Bússola**: grande, com o ícone de balão (subindo) ou paraquedas (descendo) no centro e o endereço do alvo embaixo da distância.
-- **Filtro** de raio (1–25 km) e janela de tempo (1 h a 1 ano), salvo no aparelho; padrão de 25 km e 24 h.
+- **Filtro** de raio (1–200 km) e janela de tempo (1 h a 1 ano), salvo no aparelho; padrão de 100 km e 24 h.
 - **Seleção** automática (a que transmitiu mais recentemente) ou manual (toque no mapa ou pela lista).
 - **Bússola** com agulha ADF apontando para a última posição recebida ou para o pouso previsto; rumo, "vire X°", elevação para a antena e tempo até o pouso.
 - **Idade do dado**: "há X s/min/d" com cor (verde < 30 s, âmbar < 2 min, vermelho acima).
@@ -35,11 +36,13 @@ uma bússola com agulha estilo ADF aponta para a escolhida, com a distância emb
 | Uso | Endpoint |
 | --- | --- |
 | Sondas na área (último pacote de cada) | `GET /sondes?lat&lon&distance&last` |
+| Posição da sonda na tela (no ar) | canal ao vivo do SondeHub: MQTT sobre WebSocket, tópico `sondes/<serial>` |
 | Trajetória | `GET /sondes/telemetry?duration&serial` |
-| Previsão de pouso | `GET /predictions?vehicles` |
+| Previsão de pouso (sonda no ar) | canal ao vivo do SondeHub: MQTT sobre WebSocket, tópico `prediction/<serial>` |
+| Último pouso previsto (voo encerrado) | `GET /sondes/summary`, uma vez por sonda |
 | Relatos de resgate | `GET /recovered?lat&lon&distance&last` |
 
-Consulta a cada 5 s (a cada 2 min em janelas maiores que 24 h sem sonda no ar), uma requisição por vez: se a anterior ainda não respondeu, a rodada é pulada, sem fila. Trajetória e previsão vêm em paralelo, a cada 30 s. Sem resposta nova por mais de 30 s, o selo "ao vivo" vira "Atualizado há X".
+O SondeHub pede que os aplicativos não consultem por tempo: uma consulta, depois o canal ao vivo. A sonda na tela segue pelo canal ao vivo (posição a cada poucos segundos). A lista é consultada a cada 1 min com sonda no ar e a cada 2 min sem, uma requisição por vez: se a anterior ainda não respondeu, a rodada é pulada, sem fila. A trajetória é pedida uma vez e cresce com as posições que chegam, com uma conferência a cada 5 min durante o voo. Relatos de resgate a cada 10 min. Se o SondeHub recusar as consultas (HTTP 429 ou 403), nada é pedido por 10 min e o selo mostra "Pausa até HH:MM". A previsão de pouso não é mais pedida: chega pelo canal ao vivo do SondeHub, cerca de uma por minuto para cada sonda no ar (desde 22/12/2026 o SondeHub responde 403 a `GET /predictions` para aplicativos de terceiros). Sem lista nova 30 s depois do prazo da consulta seguinte, o selo "ao vivo" vira "Atualizado há X".
 
 ## Compilar
 

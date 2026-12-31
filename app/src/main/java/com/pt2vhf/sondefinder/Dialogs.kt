@@ -112,9 +112,9 @@ object Dialogs {
 
     /** What the Settings dialog edits. */
     data class Settings(val feet: Boolean, val fahrenheit: Boolean, val mapStyle: String, val alarmKm: Int,
-                        val speedUnit: Int)
+                        val speedUnit: Int, val vSpeedUnit: Int)
 
-    /** Settings: units (altitude m/ft, temperature °C/°F, horizontal speed), map type and the landing alarm. */
+    /** Settings: units (altitude, temperature, horizontal and vertical speed), map type and the landing alarm. */
     fun settings(a: Activity, cur: Settings, onApply: (Settings) -> Unit) {
         val d = a.resources.displayMetrics.density
         var feet = cur.feet
@@ -122,14 +122,17 @@ object Dialogs {
         var style = cur.mapStyle
         var alarm = cur.alarmKm
         var speed = cur.speedUnit
+        var vSpeed = cur.vSpeedUnit
         val box = column(a)
         val altRow = LinearLayout(a)
         val tRow = LinearLayout(a)
         val mRow = LinearLayout(a)
         val aRow = LinearLayout(a)
         val sRow = LinearLayout(a)
+        val vRow = LinearLayout(a)
         fun fill() {
             altRow.removeAllViews(); tRow.removeAllViews(); aRow.removeAllViews(); mRow.removeAllViews(); sRow.removeAllViews()
+            vRow.removeAllViews()
             for ((k, r) in mapStyleNames) mRow.addView(chip(a, a.getString(r), k == style) { style = k; fill() })
             altRow.addView(chip(a, a.getString(R.string.unit_m), !feet) { feet = false; fill() })
             altRow.addView(chip(a, a.getString(R.string.unit_ft), feet) { feet = true; fill() })
@@ -138,6 +141,8 @@ object Dialogs {
             sRow.addView(chip(a, "km/h", speed == Units.KMH) { speed = Units.KMH; fill() })
             sRow.addView(chip(a, "m/s", speed == Units.MS) { speed = Units.MS; fill() })
             sRow.addView(chip(a, a.getString(R.string.unit_kn), speed == Units.KN) { speed = Units.KN; fill() })
+            vRow.addView(chip(a, "m/s", vSpeed != Units.KN) { vSpeed = Units.MS; fill() })
+            vRow.addView(chip(a, a.getString(R.string.unit_kn), vSpeed == Units.KN) { vSpeed = Units.KN; fill() })
             for (k in LandingAlarm.KM) aRow.addView(chip(a, if (k == 0) a.getString(R.string.alarm_off) else "$k km", k == alarm) { alarm = k; fill() })
         }
         fill()
@@ -147,6 +152,8 @@ object Dialogs {
         box.addView(tRow)
         box.addView(label(a, a.getString(R.string.units_speed_label)))
         box.addView(sRow)
+        box.addView(label(a, a.getString(R.string.units_vspeed_label)))
+        box.addView(vRow)
         box.addView(label(a, a.getString(R.string.map_type_label)))
         box.addView(scroll(a, mRow))
         box.addView(label(a, a.getString(R.string.alarm_label)))
@@ -159,11 +166,11 @@ object Dialogs {
             .setTitle(R.string.settings_title)
             .setView(ScrollView(a).apply { addView(box) })
             .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.apply) { _, _ -> onApply(Settings(feet, fahr, style, alarm, speed)) }
+            .setPositiveButton(R.string.apply) { _, _ -> onApply(Settings(feet, fahr, style, alarm, speed, vSpeed)) }
             .show()
     }
 
-    /** Filter: radius (1–25 km), time window and whether recovered sondes are hidden. */
+    /** Filter: radius (the stops of [RadiusScale]), time window and whether recovered sondes are hidden. */
     fun filter(a: Activity, radiusKm: Int, windowH: Int, hideRecovered: Boolean,
                onApply: (radiusKm: Int, windowH: Int, hideRecovered: Boolean) -> Unit) {
         val d = a.resources.displayMetrics.density
@@ -181,14 +188,14 @@ object Dialogs {
         }
         fill()
         box.addView(label(a, a.getString(R.string.radius_label)))
-        // radius: slider 1–25 km
+        // radius: one slider position per stop of RadiusScale
         val rValue = TextView(a).apply {
             setTextColor(MainActivity.WHITE); textSize = 14f; text = "$r km"; minWidth = (56 * d).toInt(); gravity = Gravity.END
         }
         val rSeek = SeekBar(a).apply {
-            max = MainActivity.MAX_RADIUS_KM - 1; progress = r - 1
+            max = RadiusScale.KM.lastIndex; progress = RadiusScale.position(r)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) { r = p + 1; rValue.text = "$r km" }
+                override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) { r = RadiusScale.km(p); rValue.text = "$r km" }
                 override fun onStartTrackingTouch(sb: SeekBar?) {}
                 override fun onStopTrackingTouch(sb: SeekBar?) {}
             })
@@ -222,7 +229,11 @@ object Dialogs {
             setPadding((22 * d).toInt(), (10 * d).toInt(), (22 * d).toInt(), 0)
         }
         box.addView(TextView(a).apply {
-            text = a.getString(R.string.about_msg, UpdateManager.installedVersion(a))
+            val day = UpdateManager.builtOn() // smaller font, after the version
+            val msg = android.text.SpannableString(a.getString(R.string.about_msg, "${UpdateManager.installedVersion(a)} $day"))
+            val at = msg.indexOf(day)
+            if (at >= 0) msg.setSpan(android.text.style.RelativeSizeSpan(0.8f), at, at + day.length, 0)
+            text = msg
             setTextColor(MainActivity.WHITE); textSize = 15f
         })
         box.addView(CheckBox(a).apply {

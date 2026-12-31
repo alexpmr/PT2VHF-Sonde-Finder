@@ -204,5 +204,11 @@
     <string name="height_toast">Hauteur au-dessus du sol à l\'atterrissage prévu (sans prévision : au-dessus de votre altitude). Touchez à nouveau pour l\'altitude.</string>
     <string name="altitude_toast">Altitude au-dessus du niveau de la mer. Touchez à nouveau pour la hauteur au-dessus du sol.</string>
     <string name="units_speed_label">VITESSE HORIZONTALE</string>
-    <string name="unit_kn">Nœuds (kn)</string>
+    <string name="units_vspeed_label">VITESSE VERTICALE</string>
+    <string name="peak_max">max %1$s</string>
+    <string name="peak_min">min %1$s</string>
+    <string name="unit_kn">Nœuds (kt)</string>
+    <string name="rate_limited">En pause jusqu’à %1$s</string>
+    <string name="rate_limited_sondehub">limite de requêtes SondeHub : reprise à %1$s</string>
+    <string name="rate_limited_toast">SondeHub a limité les requêtes de ce réseau. La liste sera redemandée à %1$s ; la sonde à l’écran continue par le flux en direct.</string>
 </resources>
